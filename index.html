@@ -109,9 +109,9 @@
     .btn-secondary:hover { background: #cbd5e1; }
     .btn-secondary:active { transform: scale(0.98); }
 
-    /* Selector moderno de Sectoristas */
-    .sectorista-picker { position: relative; }
-    .sectorista-dropdown {
+    /* Selector moderno desplegable para Sectoristas y Sectores */
+    .modern-picker { position: relative; }
+    .modern-dropdown {
       display: none;
       position: absolute;
       top: calc(100% + 4px);
@@ -121,13 +121,13 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-      z-index: 50;
+      z-index: 60;
       max-height: 240px;
       overflow-y: auto;
       padding: 6px;
     }
-    .sectorista-dropdown.open { display: block; }
-    .sectorista-item {
+    .modern-dropdown.open { display: block; }
+    .modern-item {
       padding: 8px 12px;
       border-radius: 7px;
       font-size: 0.86rem;
@@ -137,22 +137,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       transition: background 0.15s, color 0.15s;
     }
-    .sectorista-item:hover,
-    .sectorista-item.active {
+    .modern-item:hover,
+    .modern-item.active {
       background: var(--primary-soft);
       color: var(--primary-dark);
       font-weight: 600;
     }
-    .sectorista-badge {
+    .modern-badge {
       font-size: 0.7rem;
       background: #e2e8f0;
       color: #475569;
       padding: 2px 7px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
-    .sectorista-empty {
+    .modern-empty {
       padding: 10px 12px;
       font-size: 0.84rem;
       color: var(--muted);
@@ -298,9 +300,23 @@
         <input type="tel" id="telefono_2" name="telefono_2" maxlength="9" placeholder="Opcional" />
       </div>
 
-      <div class="field">
-        <label for="sector">SECTOR <span class="req">*</span></label>
-        <input type="text" id="sector" name="sector" required />
+      <div class="field col-span-2 modern-picker" id="sectorPicker">
+        <label for="sector">SECTOR (Hoja ADMIN • Columna D) <span class="req">*</span></label>
+        <div class="input-group">
+          <input
+            type="text"
+            id="sector"
+            name="sector"
+            autocomplete="off"
+            required
+            placeholder="Haz clic para elegir o buscar sector..."
+          />
+          <button type="button" class="btn-secondary" id="btnCargarSectores" onclick="cargarSectores(true)">
+            🔄 Cargar sectores
+          </button>
+        </div>
+        <div class="modern-dropdown" id="sectorDropdown" role="listbox"></div>
+        <span class="hint" id="msgSector">Lista dinámica desde ADMIN (Columna D)</span>
       </div>
 
       <div class="field">
@@ -329,7 +345,7 @@
         </select>
       </div>
 
-      <div class="field col-span-2 sectorista-picker" id="sectoristaPicker">
+      <div class="field col-span-2 modern-picker" id="sectoristaPicker">
         <label for="sectorista">SECTORISTA (Hoja ADMIN • Columna B)</label>
         <div class="input-group">
           <input
@@ -343,7 +359,7 @@
             🔄 Cargar lista
           </button>
         </div>
-        <div class="sectorista-dropdown" id="sectoristaDropdown" role="listbox"></div>
+        <div class="modern-dropdown" id="sectoristaDropdown" role="listbox"></div>
         <span class="hint" id="msgSectorista">Lista dinámica desde ADMIN (Columna B)</span>
       </div>
     </div>
@@ -433,6 +449,12 @@
   const eessSelect = document.getElementById("eess_select");
   const otroEessBox = document.getElementById("otroEessBox");
   const eessOtro = document.getElementById("eess_otro");
+
+  const sectorInput = document.getElementById("sector");
+  const sectorDropdown = document.getElementById("sectorDropdown");
+  const sectorPicker = document.getElementById("sectorPicker");
+  const msgSector = document.getElementById("msgSector");
+
   const sectoristaInput = document.getElementById("sectorista");
   const sectoristaDropdown = document.getElementById("sectoristaDropdown");
   const sectoristaPicker = document.getElementById("sectoristaPicker");
@@ -440,7 +462,8 @@
   const statusBox = document.getElementById("statusBox");
 
   let catalogoSectoristas = [];
-  let snapshotPadron = null; // Guarda los valores originales traídos desde WEB_APP_URL
+  let catalogoSectores = [];
+  let snapshotPadron = null;
 
   const CAMPOS_PADRON = [
     "apellidos_nombres",
@@ -459,7 +482,6 @@
     "sectorista"
   ];
 
-  // Conserva texto exacto (incluidos ceros iniciales como "0712501")
   function conservarCeroInicial(valor) {
     if (valor === undefined || valor === null) return "";
     const str = String(valor).trim();
@@ -467,7 +489,6 @@
     return str.startsWith("'") ? str.slice(1) : str;
   }
 
-  // Normaliza fechas (dd/mm/aaaa o yyyy-mm-dd o ISO) a yyyy-mm-dd para input[type="date"]
   function normalizarFechaISO(valor) {
     if (!valor) return "";
     const str = String(valor).trim();
@@ -524,92 +545,121 @@
     return CAMPOS_PADRON.some((id) => (snapshotPadron[id] || "") !== (actual[id] || ""));
   }
 
-  // Renderiza el menú desplegable moderno filtrando por texto ingresado
-  function renderDropdownSectoristas(filtro = "") {
-    const q = filtro.trim().toLowerCase();
-    const filtrados = q
-      ? catalogoSectoristas.filter((n) => n.toLowerCase().includes(q))
-      : catalogoSectoristas;
+  // Selector moderno genérico para listados dinámicos desde ADMIN
+  function configurarPickerModerno({
+    inputEl,
+    dropdownEl,
+    getCatalogo,
+    getEmptyText,
+    badgeText
+  }) {
+    const render = (filtro = "") => {
+      const catalogo = getCatalogo();
+      const q = filtro.trim().toLowerCase();
+      const filtrados = q
+        ? catalogo.filter((item) => item.toLowerCase().includes(q))
+        : catalogo;
 
-    sectoristaDropdown.innerHTML = "";
+      dropdownEl.innerHTML = "";
 
-    if (!filtrados.length) {
-      const empty = document.createElement("div");
-      empty.className = "sectorista-empty";
-      empty.textContent = q
-        ? `No hay coincidencias. Se usará "${filtro.trim().toUpperCase()}".`
-        : "Sin sectoristas cargados. Pulsa 'Cargar lista'.";
-      sectoristaDropdown.appendChild(empty);
-      return;
-    }
+      if (!filtrados.length) {
+        const empty = document.createElement("div");
+        empty.className = "modern-empty";
+        empty.textContent = getEmptyText(filtro.trim());
+        dropdownEl.appendChild(empty);
+        return;
+      }
 
-    filtrados.forEach((nombre) => {
-      const item = document.createElement("div");
-      item.className = "sectorista-item" + (sectoristaInput.value.trim().toUpperCase() === nombre.toUpperCase() ? " active" : "");
-      item.setAttribute("role", "option");
+      filtrados.forEach((nombre) => {
+        const item = document.createElement("div");
+        item.className = "modern-item" + (inputEl.value.trim().toUpperCase() === nombre.toUpperCase() ? " active" : "");
+        item.setAttribute("role", "option");
 
-      const spanNombre = document.createElement("span");
-      spanNombre.textContent = nombre;
+        const spanNombre = document.createElement("span");
+        spanNombre.textContent = nombre;
 
-      const spanTag = document.createElement("span");
-      spanTag.className = "sectorista-badge";
-      spanTag.textContent = "ADMIN";
+        const spanTag = document.createElement("span");
+        spanTag.className = "modern-badge";
+        spanTag.textContent = badgeText;
 
-      item.appendChild(spanNombre);
-      item.appendChild(spanTag);
+        item.appendChild(spanNombre);
+        item.appendChild(spanTag);
 
-      item.addEventListener("mousedown", (e) => {
-        e.preventDefault();
-        sectoristaInput.value = nombre;
-        cerrarDropdownSectoristas();
+        item.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          inputEl.value = nombre;
+          dropdownEl.classList.remove("open");
+        });
+
+        dropdownEl.appendChild(item);
       });
+    };
 
-      sectoristaDropdown.appendChild(item);
+    const abrir = () => {
+      render(inputEl.value);
+      dropdownEl.classList.add("open");
+    };
+
+    const cerrar = () => {
+      dropdownEl.classList.remove("open");
+    };
+
+    inputEl.addEventListener("focus", abrir);
+    inputEl.addEventListener("input", () => {
+      render(inputEl.value);
+      dropdownEl.classList.add("open");
     });
+
+    return { render, abrir, cerrar };
   }
 
-  function abrirDropdownSectoristas() {
-    renderDropdownSectoristas(sectoristaInput.value);
-    sectoristaDropdown.classList.add("open");
-  }
+  const pickerSectoristas = configurarPickerModerno({
+    inputEl: sectoristaInput,
+    dropdownEl: sectoristaDropdown,
+    getCatalogo: () => catalogoSectoristas,
+    getEmptyText: (q) => q
+      ? `No hay coincidencias. Se usará "${q.toUpperCase()}".`
+      : "Sin sectoristas cargados. Pulsa 'Cargar lista'.",
+    badgeText: "ADMIN • B"
+  });
 
-  function cerrarDropdownSectoristas() {
-    sectoristaDropdown.classList.remove("open");
-  }
+  const pickerSectores = configurarPickerModerno({
+    inputEl: sectorInput,
+    dropdownEl: sectorDropdown,
+    getCatalogo: () => catalogoSectores,
+    getEmptyText: (q) => q
+      ? `No hay coincidencias. Se usará "${q.toUpperCase()}".`
+      : "Sin sectores cargados. Pulsa 'Cargar sectores'.",
+    badgeText: "ADMIN • D"
+  });
 
-  // Extrae nombres de la columna B / hoja ADMIN desde cualquier formato JSON devuelto por SCRIPT_ADMIN
-  function extraerNombresColumnaB(raw) {
-    const nombres = [];
-    const excluir = new Set(["PROFESIONAL", "SECTORISTA", "NINGUNO", ""]);
+  document.addEventListener("click", (e) => {
+    if (!sectoristaPicker.contains(e.target)) pickerSectoristas.cerrar();
+    if (!sectorPicker.contains(e.target)) pickerSectores.cerrar();
+  });
 
-    const agregarNombre = (valor) => {
+  // Extrae valores de una columna específica (colIndex 0-based: 1 = Col B, 3 = Col D) en hoja ADMIN
+  function extraerValoresColumnaAdmin(raw, colIndex, excluirSet, keysObjeto) {
+    const lista = [];
+
+    const agregar = (valor) => {
       const limpio = conservarCeroInicial(valor).toUpperCase();
-      if (!limpio || excluir.has(limpio)) return;
-      if (!nombres.some((n) => n.toUpperCase() === limpio)) {
-        nombres.push(limpio);
+      if (!limpio || excluirSet.has(limpio)) return;
+      if (!lista.some((x) => x.toUpperCase() === limpio)) {
+        lista.push(limpio);
       }
     };
 
     const procesarArreglo = (arr) => {
       arr.forEach((fila) => {
         if (typeof fila === "string") {
-          agregarNombre(fila);
+          agregar(fila);
         } else if (Array.isArray(fila)) {
-          if (fila.length > 1) agregarNombre(fila[1]);
-          else if (fila.length === 1) agregarNombre(fila[0]);
+          if (fila.length > colIndex) agregar(fila[colIndex]);
+          else if (fila.length === 1) agregar(fila[0]);
         } else if (fila && typeof fila === "object") {
-          const candidato = pickField(fila, [
-            "PROFESIONAL",
-            "B",
-            "COL_B",
-            "COLUMNA_B",
-            "SECTORISTA",
-            "NOMBRE",
-            "NOMBRES",
-            "APELLIDOS Y NOMBRES",
-            "RESPONSABLE"
-          ]);
-          agregarNombre(candidato);
+          const candidato = pickField(fila, keysObjeto);
+          agregar(candidato);
         }
       });
     };
@@ -620,12 +670,13 @@
       if (Array.isArray(raw.values)) procesarArreglo(raw.values);
       else if (Array.isArray(raw.data)) procesarArreglo(raw.data);
       else if (Array.isArray(raw.rows)) procesarArreglo(raw.rows);
-      else if (Array.isArray(raw.sectoristas)) procesarArreglo(raw.sectoristas);
+      else if (Array.isArray(raw.sectoristas) && colIndex === 1) procesarArreglo(raw.sectoristas);
+      else if (Array.isArray(raw.sectores) && colIndex === 3) procesarArreglo(raw.sectores);
       else if (raw.ADMIN && Array.isArray(raw.ADMIN)) procesarArreglo(raw.ADMIN);
       else if (raw.admin && Array.isArray(raw.admin)) procesarArreglo(raw.admin);
     }
 
-    return nombres;
+    return lista;
   }
 
   // Cargar sectoristas dinámicamente desde SCRIPT_ADMIN (hoja ADMIN, columna B)
@@ -649,19 +700,22 @@
           if (!res.ok) continue;
           const texto = await res.text();
           const json = JSON.parse(texto);
-          extraidos = extraerNombresColumnaB(json);
+          extraidos = extraerValoresColumnaAdmin(
+            json,
+            1,
+            new Set(["PROFESIONAL", "SECTORISTA", "NINGUNO", ""]),
+            ["PROFESIONAL", "B", "COL_B", "COLUMNA_B", "SECTORISTA", "NOMBRE", "NOMBRES", "APELLIDOS Y NOMBRES", "RESPONSABLE"]
+          );
           if (extraidos.length > 0) break;
-        } catch (_) {
-          // Prueba siguiente variante de consulta
-        }
+        } catch (_) {}
       }
 
       catalogoSectoristas = extraidos;
-      renderDropdownSectoristas(sectoristaInput.value);
+      pickerSectoristas.render(sectoristaInput.value);
 
       if (catalogoSectoristas.length > 0) {
         msgSectorista.textContent = `✅ ${catalogoSectoristas.length} sectoristas cargados desde ADMIN (Columna B).`;
-        if (abrirAlTerminar) abrirDropdownSectoristas();
+        if (abrirAlTerminar) pickerSectoristas.abrir();
       } else {
         msgSectorista.textContent = "Escribe el sectorista manualmente o verifica la respuesta de SCRIPT_ADMIN.";
       }
@@ -672,17 +726,53 @@
     }
   }
 
-  sectoristaInput.addEventListener("focus", abrirDropdownSectoristas);
-  sectoristaInput.addEventListener("input", () => {
-    renderDropdownSectoristas(sectoristaInput.value);
-    sectoristaDropdown.classList.add("open");
-  });
+  // Cargar sectores dinámicamente desde SCRIPT_ADMIN (hoja ADMIN, columna D)
+  async function cargarSectores(abrirAlTerminar = false) {
+    const btn = document.getElementById("btnCargarSectores");
+    btn.disabled = true;
+    msgSector.textContent = "Cargando sectores desde ADMIN (Columna D)...";
 
-  document.addEventListener("click", (e) => {
-    if (!sectoristaPicker.contains(e.target)) {
-      cerrarDropdownSectoristas();
+    try {
+      const urlsIntento = [
+        `${SCRIPT_ADMIN}?hoja=ADMIN&columna=D`,
+        `${SCRIPT_ADMIN}?sheet=ADMIN&col=D`,
+        `${SCRIPT_ADMIN}?getSectores=true`,
+        `${SCRIPT_ADMIN}?action=admin`,
+        SCRIPT_ADMIN
+      ];
+
+      let extraidos = [];
+      for (const url of urlsIntento) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const texto = await res.text();
+          const json = JSON.parse(texto);
+          extraidos = extraerValoresColumnaAdmin(
+            json,
+            3,
+            new Set(["SECTORES", "SECTOR", ""]),
+            ["SECTORES", "SECTOR", "D", "COL_D", "COLUMNA_D", "NOMBRE_SECTOR"]
+          );
+          if (extraidos.length > 0) break;
+        } catch (_) {}
+      }
+
+      catalogoSectores = extraidos;
+      pickerSectores.render(sectorInput.value);
+
+      if (catalogoSectores.length > 0) {
+        msgSector.textContent = `✅ ${catalogoSectores.length} sectores cargados desde ADMIN (Columna D).`;
+        if (abrirAlTerminar) pickerSectores.abrir();
+      } else {
+        msgSector.textContent = "Escribe o selecciona el sector manualmente.";
+      }
+    } catch (err) {
+      msgSector.textContent = "Escribe o selecciona el sector.";
+    } finally {
+      btn.disabled = false;
     }
-  });
+  }
 
   // Buscar datos desde WEB_APP_URL y guardar snapshot para detectar modificaciones
   async function buscarDatosPorDni() {
@@ -760,7 +850,7 @@
       if (tel2) document.getElementById("telefono_2").value = tel2;
 
       const sector = pickField(registro, ["SECTOR", "SECTOR / LOCALIDAD"]);
-      if (sector) document.getElementById("sector").value = sector;
+      if (sector) sectorInput.value = conservarCeroInicial(sector);
 
       const mz = pickField(registro, ["MZ", "MZ / LOTE", "MANZANA"]);
       if (mz) document.getElementById("mz").value = mz;
@@ -783,7 +873,7 @@
         sectoristaInput.value = conservarCeroInicial(sectorista);
       } else {
         sectoristaInput.value = "";
-        abrirDropdownSectoristas();
+        pickerSectoristas.abrir();
       }
 
       snapshotPadron = capturarEstadoActualPadron();
@@ -920,7 +1010,8 @@
       document.getElementById("errFecha").style.display = "none";
       msgLookup.textContent = "";
       statusBox.style.display = "none";
-      cerrarDropdownSectoristas();
+      pickerSectoristas.cerrar();
+      pickerSectores.cerrar();
     }, 10);
   }
 
@@ -1017,7 +1108,7 @@
       ficha_familiar: conservarCeroInicial(fichaInput.value),
       telefono: document.getElementById("telefono").value.trim(),
       estado_civil: document.getElementById("estado_civil").value,
-      sector: document.getElementById("sector").value.trim(),
+      sector: conservarCeroInicial(sectorInput.value),
       referencia_direccion: document.getElementById("referencia_direccion").value.trim(),
       mz: document.getElementById("mz").value.trim(),
       georeferencia: document.getElementById("georeferencia").value.trim(),
@@ -1065,10 +1156,11 @@
     }
   });
 
-  // Inicializar catálogo de sectoristas al cargar la página
+  // Inicializar catálogos desde ADMIN al cargar la página
   cargarSectoristas(false);
+  cargarSectores(false);
 </script>
 
 </body>
 </html>
-```[cite: 8, 9]
+```[cite: 9, 10, 11]
