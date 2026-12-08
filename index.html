@@ -963,6 +963,13 @@
       margin-bottom: 12px;
     }
 
+    .gmap-controls-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .gmap-layer-switch {
       display: inline-flex;
       background: #fff;
@@ -990,7 +997,7 @@
 
     #mapaTamizados {
       width: 100%;
-      height: 520px;
+      height: 540px;
       border-radius: 14px;
       border: 1.5px solid var(--pink-border);
       box-shadow: 0 8px 24px rgba(190, 24, 93, 0.08);
@@ -1155,21 +1162,22 @@
       <div class="section-title">1. Datos de Identificación y Filiación</div>
       <div class="grid">
         <div class="field col-span-2">
-          <label for="dni">DNI / CNV <span class="req">*</span></label>
+          <label for="dni">DNI <span class="req">*</span></label>
           <div class="input-group">
             <input
               type="text"
               id="dni"
               name="dni"
-              maxlength="12"
-              pattern="[0-9]{6,12}"
+              maxlength="8"
+              minlength="8"
+              pattern="[0-9]{8}"
               inputmode="numeric"
               required
-              placeholder="Ej. 04123456 o 78451236"
+              placeholder="Ej. 04123456 (8 números)"
             />
             <button type="button" class="btn-secondary" id="btnBuscarDni" onclick="buscarDatosPorDni()">🔍 Buscar</button>
           </div>
-          <span class="hint">Permite ceros al inicio (ej. 04123456) o código CNV</span>
+          <span class="hint">Solo números, 8 dígitos exactos (ej. 04123456)</span>
           <span class="lookup-msg" id="msgLookup"></span>
 
           <div id="existingAlertBox" class="existing-alert">
@@ -1221,12 +1229,11 @@
         <div class="field">
           <label for="estado_civil">ESTADO CIVIL (Madre)</label>
           <select id="estado_civil" name="estado_civil">
-            <option value="">Seleccionar...</option>
-            <option value="SOLTERA">SOLTERA</option>
-            <option value="CONVIVIENTE">CONVIVIENTE</option>
-            <option value="CASADA">CASADA</option>
-            <option value="DIVORCIADA">DIVORCIADA</option>
-            <option value="VIUDA">VIUDA</option>
+            <option value="Soltero/a" selected>Soltero/a</option>
+            <option value="Conviviente">Conviviente</option>
+            <option value="Casado/a">Casado/a</option>
+            <option value="Viudo/a">Viudo/a</option>
+            <option value="Divorciado/a">Divorciado/a</option>
           </select>
         </div>
       </div>
@@ -1236,12 +1243,37 @@
       <div class="grid">
         <div class="field">
           <label for="telefono">TELÉFONO 1 (Mamá) <span class="req">*</span></label>
-          <input type="tel" id="telefono" name="telefono" maxlength="12" required placeholder="999999999" />
+          <div class="input-group">
+            <input
+              type="tel"
+              id="telefono"
+              name="telefono"
+              maxlength="9"
+              minlength="9"
+              pattern="[0-9]{9}"
+              inputmode="numeric"
+              required
+              placeholder="9 dígitos (ej. 962646888)"
+            />
+            <button type="button" class="btn-whatsapp" onclick="abrirWhatsappDesdeFormulario()" title="Escribir a la mamá por WhatsApp">
+              💬 WhatsApp
+            </button>
+          </div>
+          <span class="hint">Solo números, 9 dígitos exactos</span>
         </div>
 
         <div class="field">
           <label for="telefono_2">TELÉFONO-2</label>
-          <input type="tel" id="telefono_2" name="telefono_2" maxlength="12" placeholder="Opcional" />
+          <input
+            type="tel"
+            id="telefono_2"
+            name="telefono_2"
+            maxlength="9"
+            pattern="[0-9]{9}"
+            inputmode="numeric"
+            placeholder="9 dígitos (opcional)"
+          />
+          <span class="hint">Solo números, 9 dígitos exactos</span>
         </div>
 
         <div class="field col-span-2" id="sectorPicker">
@@ -1406,8 +1438,8 @@
       </div>
 
       <div class="field">
-        <label for="filtroDniExport">BUSCAR POR DNI / CNV</label>
-        <input type="text" id="filtroDniExport" inputmode="numeric" placeholder="Ej. 04123456" />
+        <label for="filtroDniExport">BUSCAR POR DNI</label>
+        <input type="text" id="filtroDniExport" inputmode="numeric" maxlength="8" placeholder="Ej. 04123456" />
       </div>
 
       <div class="field">
@@ -1460,16 +1492,21 @@
 
     <div class="gmap-toolbar">
       <div id="msgMapa" class="lookup-msg"></div>
-      <div class="gmap-layer-switch" role="group" aria-label="Tipo de mapa">
-        <button type="button" class="gmap-layer-btn active" id="btnCapaMapa" onclick="cambiarCapaMapa('mapa')">
-          🗺️ Mapa
+      <div class="gmap-controls-right">
+        <button type="button" class="btn-secondary" style="min-height:34px; padding:4px 11px;" onclick="recentrarMapaTamizados()">
+          🎯 Recentrar
         </button>
-        <button type="button" class="gmap-layer-btn" id="btnCapaSatelite" onclick="cambiarCapaMapa('satelite')">
-          🛰️ Satélite
-        </button>
-        <button type="button" class="gmap-layer-btn" id="btnCapaHibrido" onclick="cambiarCapaMapa('hibrido')">
-          🌐 Híbrido
-        </button>
+        <div class="gmap-layer-switch" role="group" aria-label="Tipo de mapa">
+          <button type="button" class="gmap-layer-btn active" id="btnCapaMapa" onclick="cambiarCapaMapa('mapa')">
+            🗺️ Mapa
+          </button>
+          <button type="button" class="gmap-layer-btn" id="btnCapaSatelite" onclick="cambiarCapaMapa('satelite')">
+            🛰️ Satélite
+          </button>
+          <button type="button" class="gmap-layer-btn" id="btnCapaHibrido" onclick="cambiarCapaMapa('hibrido')">
+            🌐 Híbrido
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1587,9 +1624,12 @@
   const URL_RESULTADOS_INMP = "http://tamizaje.inmp.gob.pe/";
   const EESS_POR_DEFECTO = "C.S. Castillo Grande";
   const PARTO_POR_DEFECTO = "Normal";
+  const ESTADO_CIVIL_POR_DEFECTO = "Soltero/a";
 
   const dniInput = document.getElementById("dni");
   const fichaInput = document.getElementById("ficha_familiar");
+  const tel1Input = document.getElementById("telefono");
+  const tel2Input = document.getElementById("telefono_2");
   const padronRowInput = document.getElementById("padron_row");
   const editModeInput = document.getElementById("edit_mode");
   const editRowInput = document.getElementById("edit_row");
@@ -1605,6 +1645,7 @@
   const fnInput = document.getElementById("fn");
   const fechaTamInput = document.getElementById("fecha_tamizaje");
   const tipoPartoSelect = document.getElementById("tipo_parto");
+  const estadoCivilSelect = document.getElementById("estado_civil");
   const egInput = document.getElementById("edad_gestacional");
   const pesoInput = document.getElementById("peso_nacer");
   const condicionInput = document.getElementById("condicion_clinica");
@@ -1637,6 +1678,7 @@
   let catalogoSectoristas = [];
   let catalogoSectores = [];
   let snapshotPadron = null;
+  let encontradoEnPadron = false;
   let registrosTamizadosCache = [];
   let ultimoRegistroExistente = null;
   let tipoModalActual = null;
@@ -1645,6 +1687,7 @@
   let capaSatelite = null;
   let capaEtiquetas = null;
   let capaMarcadores = null;
+  let ultimoBoundsMapa = null;
 
   const CAMPOS_PADRON = [
     "apellidos_nombres",
@@ -1662,6 +1705,11 @@
     "juntos",
     "sectorista"
   ];
+
+  function soloDigitos(valor, maxLen = null) {
+    const limpio = String(valor || "").replace(/\D/g, "");
+    return typeof maxLen === "number" ? limpio.slice(0, maxLen) : limpio;
+  }
 
   function obtenerFechaHoyISO() {
     const ahora = new Date();
@@ -2007,6 +2055,7 @@
     eessOtro.required = false;
     eessOtro.value = "";
     tipoPartoSelect.value = PARTO_POR_DEFECTO;
+    estadoCivilSelect.value = ESTADO_CIVIL_POR_DEFECTO;
     fechaTamInput.value = obtenerFechaHoyISO();
   }
 
@@ -2015,6 +2064,7 @@
     if (!form) return;
 
     snapshotPadron = null;
+    encontradoEnPadron = false;
     padronRowInput.value = "";
     ultimoRegistroExistente = null;
     ocultarAlertaExistente();
@@ -2033,6 +2083,8 @@
           el.value = EESS_POR_DEFECTO;
         } else if (el.id === "tipo_parto") {
           el.value = PARTO_POR_DEFECTO;
+        } else if (el.id === "estado_civil") {
+          el.value = ESTADO_CIVIL_POR_DEFECTO;
         } else {
           el.selectedIndex = 0;
         }
@@ -2047,7 +2099,7 @@
     document.getElementById("errEg").style.display = "none";
     document.getElementById("errFecha").style.display = "none";
     statusBox.style.display = "none";
-    dniInput.value = dniPreservado;
+    dniInput.value = soloDigitos(dniPreservado, 8);
   }
 
   function ocultarAlertaExistente() {
@@ -2062,6 +2114,18 @@
     if (limpiarBanner) {
       editModeBanner.classList.remove("show");
     }
+  }
+
+  function normalizarEstadoCivilOpcion(rawVal) {
+    const limpio = String(rawVal || "").trim().toUpperCase();
+    if (!limpio) return ESTADO_CIVIL_POR_DEFECTO;
+    if (limpio.startsWith("SOLTER")) return "Soltero/a";
+    if (limpio.startsWith("CONVIV")) return "Conviviente";
+    if (limpio.startsWith("CASAD")) return "Casado/a";
+    if (limpio.startsWith("VIUD")) return "Viudo/a";
+    if (limpio.startsWith("DIVORC")) return "Divorciado/a";
+    const match = Array.from(estadoCivilSelect.options).find((o) => o.value.toUpperCase() === limpio);
+    return match ? match.value : ESTADO_CIVIL_POR_DEFECTO;
   }
 
   function rellenarFormularioDesdeObjeto(registro, esModoEdicion = false) {
@@ -2087,18 +2151,14 @@
     const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FFAMILIAR", "FF"]);
     if (ff) fichaInput.value = conservarCeroInicial(ff);
 
-    const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL"]).toUpperCase();
-    if (ecRaw) {
-      const ecSelect = document.getElementById("estado_civil");
-      const matchEc = Array.from(ecSelect.options).find((o) => o.value === ecRaw || ecRaw.includes(o.value));
-      if (matchEc) ecSelect.value = matchEc.value;
-    }
+    const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL"]);
+    estadoCivilSelect.value = normalizarEstadoCivilOpcion(ecRaw);
 
     const tel1 = pickField(registro, ["TELEFONO", "TELEFONO 1", "CELULAR"]);
-    if (tel1) document.getElementById("telefono").value = tel1;
+    if (tel1) tel1Input.value = soloDigitos(tel1, 9);
 
     const tel2 = pickField(registro, ["TELEFONO-2", "TELEFONO 2", "TELEFONO2"]);
-    if (tel2) document.getElementById("telefono_2").value = tel2;
+    if (tel2) tel2Input.value = soloDigitos(tel2, 9);
 
     const sector = pickField(registro, ["SECTOR"]);
     if (sector) sectorInput.value = conservarCeroInicial(sector);
@@ -2175,13 +2235,13 @@
       const filaNum = pickField(registro, ["_FILA", "FILA", "ROW"]);
       editModeInput.value = "true";
       editRowInput.value = filaNum;
-      editTargetDniInput.value = conservarCeroInicial(dniInput.value);
+      editTargetDniInput.value = soloDigitos(dniInput.value, 8);
       editModeBanner.classList.add("show");
       editModeText.textContent = `✏️ Editando registro existente de ${apNom || dniInput.value}${filaNum ? ` (Fila ${filaNum})` : ""}.`;
       document.getElementById("btnGuardar").textContent = "Guardar Tamizaje";
       evaluarPromptWhatsapp({
         apellidos_nombres: apNom,
-        telefono: tel1,
+        telefono: tel1Input.value,
         fecha_tamizaje: formatearFechaDMY(fechaTamInput.value)
       });
     }
@@ -2205,7 +2265,7 @@
       } else if (Array.isArray(raw.records) && raw.records.length > 0) {
         encontrado = raw.records[0];
       } else if (Array.isArray(raw.data)) {
-        encontrado = raw.data.find((r) => conservarCeroInicial(pickField(r, ["DNI"])) === dni) || null;
+        encontrado = raw.data.find((r) => soloDigitos(pickField(r, ["DNI"]), 8) === dni) || null;
       }
 
       if (encontrado) {
@@ -2230,11 +2290,17 @@
   }
 
   async function buscarDatosPorDni() {
-    const dni = conservarCeroInicial(dniInput.value);
+    const dni = soloDigitos(dniInput.value, 8);
     limpiarCamposParaNuevaConsulta(dni);
 
     if (!dni) {
-      mostrarAlertaPiecito("Ingresa el DNI o CNV de nuestro bebé para buscarlo con cariño.", "Dulce aviso");
+      mostrarAlertaPiecito("Ingresa el DNI de 8 números de nuestro bebé para buscarlo con cariño.", "Dulce aviso");
+      return;
+    }
+
+    if (dni.length !== 8) {
+      mostrarAlertaPiecito("El DNI debe tener exactamente 8 números.", "Con mucho cariño");
+      dniInput.focus();
       return;
     }
 
@@ -2250,10 +2316,10 @@
 
       let registro = null;
       if (Array.isArray(raw)) {
-        registro = raw.find((r) => conservarCeroInicial(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])) === dni) || null;
+        registro = raw.find((r) => soloDigitos(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"]), 8) === dni) || null;
       } else if (raw && typeof raw === "object") {
         if (Array.isArray(raw.data)) {
-          registro = raw.data.find((r) => conservarCeroInicial(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])) === dni) || null;
+          registro = raw.data.find((r) => soloDigitos(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"]), 8) === dni) || null;
         } else if (raw.found === false || raw.status === "not_found") {
           registro = null;
         } else {
@@ -2262,14 +2328,17 @@
       }
 
       if (!registro || !pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "NOMBRE", "DNI", "SEXO", "SECTOR"])) {
+        encontradoEnPadron = false;
+        snapshotPadron = null;
         if (!ultimoRegistroExistente) {
-          msgLookup.textContent = "No se encontraron datos previos; completa los campos manualmente.";
+          msgLookup.textContent = "DNI no registrado aún en la base de datos; al guardar se registrará también allí.";
         } else {
           msgLookup.textContent = "Registro encontrado en tamizados. Puedes editarlo o registrar uno nuevo.";
         }
         return;
       }
 
+      encontradoEnPadron = true;
       const rowRef = pickField(registro, ["ROW", "FILA", "_FILA", "ROWNUM"]);
       if (rowRef) padronRowInput.value = rowRef;
 
@@ -2286,9 +2355,25 @@
     }
   }
 
+  dniInput.addEventListener("input", () => {
+    dniInput.value = soloDigitos(dniInput.value, 8);
+  });
+
+  tel1Input.addEventListener("input", () => {
+    tel1Input.value = soloDigitos(tel1Input.value, 9);
+  });
+
+  tel2Input.addEventListener("input", () => {
+    tel2Input.value = soloDigitos(tel2Input.value, 9);
+  });
+
+  document.getElementById("filtroDniExport").addEventListener("input", (e) => {
+    e.target.value = soloDigitos(e.target.value, 8);
+  });
+
   dniInput.addEventListener("blur", () => {
-    dniInput.value = conservarCeroInicial(dniInput.value);
-    if (dniInput.value.length >= 6) {
+    dniInput.value = soloDigitos(dniInput.value, 8);
+    if (dniInput.value.length === 8) {
       buscarDatosPorDni();
     }
   });
@@ -2389,6 +2474,7 @@
 
   function limpiarFormulario() {
     snapshotPadron = null;
+    encontradoEnPadron = false;
     padronRowInput.value = "";
     ultimoRegistroExistente = null;
     ocultarAlertaExistente();
@@ -2404,20 +2490,36 @@
   }
 
   function construirEnlaceWhatsapp(telefono, apellidos_nombres, fecha_tamizaje) {
-    const digitos = String(telefono || "").replace(/\D/g, "");
-    if (!digitos) return null;
-    const numeroWa = digitos.length === 9 && digitos.startsWith("9") ? `51${digitos}` : digitos;
-    const fechaTexto = fecha_tamizaje || "registrada";
+    const digitos = soloDigitos(telefono, 9);
+    if (digitos.length !== 9) return null;
+    const numeroWa = `51${digitos}`;
+    const fechaTexto = fecha_tamizaje || formatearFechaDMY(fechaTamInput.value) || "registrada";
     const pacienteTexto = apellidos_nombres ? ` de *${apellidos_nombres}*` : "";
     const mensaje =
-      `Hola mamá, le saludamos del servicio de *Tamizaje Neonatal*. ` +
+      `Estimada Mamita, le escribo del centro de salud Castillo Grande. ` +
       `Le recordamos que el tamizaje neonatal${pacienteTexto} se realizó el *${fechaTexto}*. ` +
-      `Puede consultar los resultados en la web oficial *${URL_RESULTADOS_INMP}* ingresando el *DNI materno*.`;
+      `Puede consultar los resultados en *${URL_RESULTADOS_INMP}* ingresando el *DNI materno*.`;
     return {
       numeroWa,
       mensaje,
       url: `https://wa.me/${numeroWa}?text=${encodeURIComponent(mensaje)}`
     };
+  }
+
+  function abrirWhatsappDesdeFormulario() {
+    const tel = soloDigitos(tel1Input.value, 9);
+    if (tel.length !== 9) {
+      mostrarAlertaPiecito("Ingresa un número de teléfono de 9 dígitos para escribirle a la mamita por WhatsApp.", "Con mucho cariño");
+      tel1Input.focus();
+      return;
+    }
+    const nombre = document.getElementById("apellidos_nombres").value.trim();
+    const fechaTam = formatearFechaDMY(fechaTamInput.value);
+    evaluarPromptWhatsapp({ apellidos_nombres: nombre, telefono: tel, fecha_tamizaje: fechaTam });
+    const infoWa = construirEnlaceWhatsapp(tel, nombre, fechaTam);
+    if (infoWa) {
+      window.open(infoWa.url, "_blank", "noopener,noreferrer");
+    }
   }
 
   function evaluarPromptWhatsapp({ apellidos_nombres, telefono, fecha_tamizaje }) {
@@ -2437,17 +2539,19 @@
     whatsappPromptBox.classList.remove("show");
   }
 
-  async function sincronizarModificacionesPadron(payloadBase) {
-    if (!huboCambiosEnPadron()) return false;
+  async function sincronizarPadronWebApp(payloadBase) {
+    const debeCrear = !encontradoEnPadron;
+    const debeActualizar = encontradoEnPadron && huboCambiosEnPadron();
+    if (!debeCrear && !debeActualizar) return false;
 
-    const dniVal = conservarCeroInicial(dniInput.value);
-    const telVal = document.getElementById("telefono").value.trim();
-    const tel2Val = document.getElementById("telefono_2").value.trim();
+    const dniVal = soloDigitos(dniInput.value, 8);
+    const telVal = soloDigitos(tel1Input.value, 9);
+    const tel2Val = soloDigitos(tel2Input.value, 9);
     const rowVal = padronRowInput.value.trim();
 
     const payloadPadron = {
-      action: "update",
-      row: rowVal,
+      action: debeCrear ? "create" : "update",
+      row: debeActualizar && rowVal ? rowVal : undefined,
       dni: dniVal,
       nombreB: payloadBase.apellidos_nombres.toUpperCase(),
       apellidos_nombres: payloadBase.apellidos_nombres,
@@ -2497,6 +2601,30 @@
     e.preventDefault();
     const form = e.target;
 
+    const dniLimpio = soloDigitos(dniInput.value, 8);
+    dniInput.value = dniLimpio;
+    if (dniLimpio.length !== 8) {
+      mostrarAlertaPiecito("El DNI debe contener exactamente 8 números.", "Con mucho cariño");
+      dniInput.focus();
+      return;
+    }
+
+    const tel1Limpio = soloDigitos(tel1Input.value, 9);
+    tel1Input.value = tel1Limpio;
+    if (tel1Limpio.length !== 9) {
+      mostrarAlertaPiecito("El teléfono 1 debe contener exactamente 9 números.", "Con mucho cariño");
+      tel1Input.focus();
+      return;
+    }
+
+    const tel2Limpio = soloDigitos(tel2Input.value, 9);
+    tel2Input.value = tel2Limpio;
+    if (tel2Limpio.length > 0 && tel2Limpio.length !== 9) {
+      mostrarAlertaPiecito("El teléfono-2 debe contener exactamente 9 números si lo registras.", "Con mucho cariño");
+      tel2Input.focus();
+      return;
+    }
+
     const eg = parseInt(egInput.value, 10);
     if (isNaN(eg) || eg < 20 || eg > 45) {
       mostrarAlertaPiecito("La edad gestacional de nuestro tesorito debe estar entre 20 y 45 semanas.", "Con mucho cariño");
@@ -2524,20 +2652,20 @@
     const payload = {
       action: esEdicion ? "update" : "create",
       row: esEdicion && editRowInput.value ? Number(editRowInput.value) : undefined,
-      targetDni: esEdicion ? conservarCeroInicial(editTargetDniInput.value || dniInput.value) : undefined,
-      dni: conservarCeroInicial(dniInput.value),
+      targetDni: esEdicion ? soloDigitos(editTargetDniInput.value || dniLimpio, 8) : undefined,
+      dni: dniLimpio,
       apellidos_nombres: document.getElementById("apellidos_nombres").value.trim(),
       fn: formatearFechaDMY(fnInput.value),
       sexo: document.getElementById("sexo").value,
       historia_clinica: document.getElementById("historia_clinica").value.trim(),
       ficha_familiar: conservarCeroInicial(fichaInput.value),
-      telefono: document.getElementById("telefono").value.trim(),
-      estado_civil: document.getElementById("estado_civil").value,
+      telefono: tel1Limpio,
+      estado_civil: estadoCivilSelect.value || ESTADO_CIVIL_POR_DEFECTO,
       sector: conservarCeroInicial(sectorInput.value),
       referencia_direccion: document.getElementById("referencia_direccion").value.trim(),
       mz: document.getElementById("mz").value.trim(),
       georeferencia: document.getElementById("georeferencia").value.trim(),
-      telefono_2: document.getElementById("telefono_2").value.trim(),
+      telefono_2: tel2Limpio,
       juntos: document.getElementById("juntos").value,
       sectorista: sectoristaInput.value.trim(),
       edad_gestacional: eg,
@@ -2551,7 +2679,7 @@
 
     const btn = document.getElementById("btnGuardar");
     btn.disabled = true;
-    btn.textContent = "Guardando Tamizaje";
+    btn.textContent = "Guardar Tamizaje";
     statusBox.style.display = "none";
 
     try {
@@ -2562,7 +2690,7 @@
         body: JSON.stringify(payload)
       });
 
-      await sincronizarModificacionesPadron(payload);
+      await sincronizarPadronWebApp(payload);
 
       evaluarPromptWhatsapp(payload);
       registrosTamizadosCache = [];
@@ -2599,11 +2727,11 @@
   function obtenerRegistrosFiltrados() {
     const desdeIso = document.getElementById("filtroFechaDesde").value.trim();
     const hastaIso = document.getElementById("filtroFechaHasta").value.trim();
-    const dniFiltro = conservarCeroInicial(document.getElementById("filtroDniExport").value).toLowerCase();
+    const dniFiltro = soloDigitos(document.getElementById("filtroDniExport").value, 8);
     const nombreFiltro = document.getElementById("filtroNombreExport").value.trim().toUpperCase();
 
     return registrosTamizadosCache.filter((reg) => {
-      const dniReg = conservarCeroInicial(pickField(reg, ["DNI"])).toLowerCase();
+      const dniReg = soloDigitos(pickField(reg, ["DNI"]), 8);
       const nomReg = pickField(reg, ["APELLIDOS Y NOMBRES"]).toUpperCase();
       const fechaRaw = pickField(reg, ["FECHA DE TAMIZAJE"]);
       const fechaIso = normalizarFechaISO(fechaRaw);
@@ -2627,7 +2755,7 @@
     }
 
     tbody.innerHTML = filtrados.map((reg, idx) => {
-      const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+      const dni = soloDigitos(pickField(reg, ["DNI"]), 8);
       const nom = pickField(reg, ["APELLIDOS Y NOMBRES"]);
       const ft = formatearFechaDMY(pickField(reg, ["FECHA DE TAMIZAJE"]));
       const sec = pickField(reg, ["SECTOR"]);
@@ -2637,7 +2765,7 @@
       const geoHtml = tieneGeo
         ? `<span class="geo-ok-text">${escaparTexto(geoRaw)}</span>`
         : `<span class="geo-alert-badge">🚨 SIN GEOREFERENCIA</span>`;
-      const tel = pickField(reg, ["TELEFONO"]);
+      const tel = soloDigitos(pickField(reg, ["TELEFONO"]), 9);
 
       return `
         <tr>
@@ -2669,7 +2797,7 @@
     if (!reg) return;
 
     cambiarPestana("panel-registro");
-    const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+    const dni = soloDigitos(pickField(reg, ["DNI"]), 8);
     limpiarCamposParaNuevaConsulta(dni);
     ultimoRegistroExistente = reg;
     rellenarFormularioDesdeObjeto(reg, true);
@@ -2680,7 +2808,7 @@
     const reg = filtrados[indiceFiltrado];
     if (!reg) return;
 
-    const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+    const dni = soloDigitos(pickField(reg, ["DNI"]), 8);
     const nombre = pickField(reg, ["APELLIDOS Y NOMBRES"]) || dni;
     const fila = pickField(reg, ["_FILA", "FILA", "ROW"]);
 
@@ -2782,7 +2910,7 @@
     URL.revokeObjectURL(url);
   }
 
-  /* Mapa interactivo con alto acercamiento y sin "Map data not yet available" */
+  /* Mapa interactivo con zoom fluido de alto acercamiento */
   function parsearCoordenadas(geoTexto) {
     if (!geoTexto) return null;
     const match = String(geoTexto).match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
@@ -2836,6 +2964,17 @@
     }
   }
 
+  function recentrarMapaTamizados() {
+    if (!mapaLeaflet) return;
+    if (Array.isArray(ultimoBoundsMapa) && ultimoBoundsMapa.length === 1) {
+      mapaLeaflet.setView(ultimoBoundsMapa[0], 19);
+    } else if (Array.isArray(ultimoBoundsMapa) && ultimoBoundsMapa.length > 1) {
+      mapaLeaflet.fitBounds(ultimoBoundsMapa, { padding: [36, 36], maxZoom: 19 });
+    } else {
+      mapaLeaflet.setView([-9.295, -76.001], 17);
+    }
+  }
+
   function renderizarMapaTamizados() {
     const noGeoBox = document.getElementById("noGeoAlertBox");
     const noGeoTitle = document.getElementById("noGeoAlertTitle");
@@ -2845,7 +2984,7 @@
     const puntos = [];
 
     registrosTamizadosCache.forEach((reg) => {
-      const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+      const dni = soloDigitos(pickField(reg, ["DNI"]), 8);
       const nom = pickField(reg, ["APELLIDOS Y NOMBRES"]) || "Sin nombre";
       const coords = parsearCoordenadas(pickField(reg, ["GEOREFERENCIA"]));
       if (!coords) {
@@ -2871,28 +3010,33 @@
     if (!mapaLeaflet) {
       mapaLeaflet = L.map("mapaTamizados", {
         zoomControl: true,
+        scrollWheelZoom: true,
+        wheelPxPerZoomLevel: 60,
+        zoomSnap: 0.5,
+        zoomDelta: 0.5,
         minZoom: 3,
-        maxZoom: 21
-      }).setView([-9.295, -76.001], 16);
+        maxZoom: 22
+      }).setView([-9.295, -76.001], 17);
 
       capaCalles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxNativeZoom: 19,
-        maxZoom: 21,
+        maxZoom: 22,
         attribution: "&copy; OpenStreetMap"
       });
 
       capaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        maxNativeZoom: 18,
-        maxZoom: 21,
+        maxNativeZoom: 19,
+        maxZoom: 22,
         attribution: "Tiles &copy; Esri"
       });
 
       capaEtiquetas = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png", {
         maxNativeZoom: 20,
-        maxZoom: 21,
+        maxZoom: 22,
         attribution: "&copy; CARTO"
       });
 
+      L.control.scale({ imperial: false, metric: true }).addTo(mapaLeaflet);
       capaCalles.addTo(mapaLeaflet);
       capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
     }
@@ -2906,15 +3050,14 @@
       const sec = pickField(reg, ["SECTOR"]) || "Sin sector";
       const ft = formatearFechaDMY(pickField(reg, ["FECHA DE TAMIZAJE"])) || "Sin fecha";
       const ref = pickField(reg, ["REFERENCIA DE DIRECCION"]) || "";
-      const tel = pickField(reg, ["TELEFONO"]) || "";
-      const digitosTel = tel.replace(/\D/g, "");
+      const tel = soloDigitos(pickField(reg, ["TELEFONO"]), 9);
       const waInfo = construirEnlaceWhatsapp(tel, nom, ft);
       const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
 
       const botonesContacto = `
         <div class="gmap-popup-actions">
           ${waInfo ? `<a href="${waInfo.url}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">💬 WhatsApp</a>` : ""}
-          ${digitosTel ? `<a href="tel:${encodeURIComponent(digitosTel)}" class="btn-call">📞 Llamar</a>` : ""}
+          ${tel ? `<a href="tel:${encodeURIComponent(tel)}" class="btn-call">📞 Llamar</a>` : ""}
           <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-gmaps">📍 Google Maps</a>
         </div>
       `;
@@ -2934,17 +3077,15 @@
       coordenadasBounds.push(coords);
     });
 
+    ultimoBoundsMapa = coordenadasBounds;
+
     document.getElementById("msgMapa").textContent = coordenadasBounds.length
-      ? `${coordenadasBounds.length} ubicación(es) georeferenciada(s) • Zoom máximo hasta nivel 21.`
+      ? `${coordenadasBounds.length} ubicación(es) georeferenciada(s) • Zoom fluido hasta nivel 22.`
       : "No hay coordenadas válidas registradas en GEOREFERENCIA.";
 
     setTimeout(() => {
       mapaLeaflet.invalidateSize();
-      if (coordenadasBounds.length === 1) {
-        mapaLeaflet.setView(coordenadasBounds[0], 18);
-      } else if (coordenadasBounds.length > 1) {
-        mapaLeaflet.fitBounds(coordenadasBounds, { padding: [36, 36], maxZoom: 18 });
-      }
+      recentrarMapaTamizados();
     }, 120);
   }
 
