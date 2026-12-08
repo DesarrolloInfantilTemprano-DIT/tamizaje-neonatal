@@ -545,6 +545,42 @@
     return CAMPOS_PADRON.some((id) => (snapshotPadron[id] || "") !== (actual[id] || ""));
   }
 
+  // Limpia todos los campos del formulario al consultar otro DNI sin guardar, preservando el DNI buscado
+  function limpiarCamposParaNuevaConsulta(dniPreservado = "") {
+    const form = document.getElementById("tamizajeForm");
+    if (!form) return;
+
+    snapshotPadron = null;
+    padronRowInput.value = "";
+
+    Array.from(form.elements).forEach((el) => {
+      if (!el.name && !el.id) return;
+      if (el.id === "dni" || el.id === "padron_row") return;
+
+      if (el.tagName === "SELECT") {
+        if (el.id === "juntos") {
+          el.value = "NO";
+        } else {
+          el.selectedIndex = 0;
+        }
+      } else if (el.type === "checkbox" || el.type === "radio") {
+        el.checked = false;
+      } else {
+        el.value = "";
+      }
+    });
+
+    otroEessBox.style.display = "none";
+    eessOtro.required = false;
+    document.getElementById("errEg").style.display = "none";
+    document.getElementById("errFecha").style.display = "none";
+    statusBox.style.display = "none";
+    pickerSectoristas.cerrar();
+    pickerSectores.cerrar();
+
+    dniInput.value = dniPreservado;
+  }
+
   // Selector moderno genérico para listados dinámicos desde ADMIN
   function configurarPickerModerno({
     inputEl,
@@ -777,9 +813,7 @@
   // Buscar datos desde WEB_APP_URL y guardar snapshot para detectar modificaciones
   async function buscarDatosPorDni() {
     const dni = conservarCeroInicial(dniInput.value);
-    dniInput.value = dni;
-    snapshotPadron = null;
-    padronRowInput.value = "";
+    limpiarCamposParaNuevaConsulta(dni);
 
     if (!dni) {
       msgLookup.textContent = "Ingresa un DNI o CNV para buscar.";
@@ -1163,4 +1197,4 @@
 
 </body>
 </html>
-```[cite: 9, 10, 11]
+```[cite: 8, 9, 10]
