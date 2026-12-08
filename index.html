@@ -8,6 +8,7 @@
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -30,12 +31,12 @@
     }
 
     header {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       padding: 20px 28px;
     }
     header h1 { margin: 0; font-size: 1.4rem; }
-    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
 
     form { padding: 24px 28px; }
 
@@ -59,7 +60,7 @@
     .col-span-2 { grid-column: span 2; }
     @media (max-width: 600px) { .col-span-2 { grid-column: span 1; } }
 
-    .field { display: flex; flex-direction: column; }
+    .field { display: flex; flex-direction: column; position: relative; }
     label {
       font-size: 0.82rem;
       font-weight: 600;
@@ -103,8 +104,60 @@
       font-weight: 600;
       color: #334155;
       white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
     }
     .btn-secondary:hover { background: #cbd5e1; }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    /* Selector moderno de Sectoristas */
+    .sectorista-picker { position: relative; }
+    .sectorista-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      z-index: 50;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .sectorista-dropdown.open { display: block; }
+    .sectorista-item {
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sectorista-item:hover,
+    .sectorista-item.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .sectorista-badge {
+      font-size: 0.7rem;
+      background: #e2e8f0;
+      color: #475569;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .sectorista-empty {
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
 
     .actions {
       margin-top: 26px;
@@ -164,10 +217,19 @@
       <div class="field">
         <label for="dni">DNI / CNV <span class="req">*</span></label>
         <div class="input-group">
-          <input type="text" id="dni" name="dni" maxlength="12" pattern="[0-9]{8,12}" required placeholder="Ej. 78451236" />
+          <input
+            type="text"
+            id="dni"
+            name="dni"
+            maxlength="12"
+            pattern="[0-9]{6,12}"
+            inputmode="numeric"
+            required
+            placeholder="Ej. 04123456 o 78451236"
+          />
           <button type="button" class="btn-secondary" id="btnBuscarDni" onclick="buscarDatosPorDni()">🔍 Buscar</button>
         </div>
-        <span class="hint">8 dígitos (DNI) o código CNV</span>
+        <span class="hint">Permite ceros al inicio (ej. 04123456) o código CNV</span>
         <span class="lookup-msg" id="msgLookup"></span>
       </div>
 
@@ -197,7 +259,15 @@
 
       <div class="field">
         <label for="ficha_familiar">FICHA FAMILIAR</label>
-        <input type="text" id="ficha_familiar" name="ficha_familiar" />
+        <input
+          type="text"
+          id="ficha_familiar"
+          name="ficha_familiar"
+          maxlength="20"
+          inputmode="numeric"
+          placeholder="Ej. 0712501"
+        />
+        <span class="hint">Conserva ceros al inicio (ej. 0712501)</span>
       </div>
 
       <div class="field">
@@ -257,11 +327,22 @@
         </select>
       </div>
 
-      <div class="field">
-        <label for="sectorista">SECTORISTA</label>
-        <input type="text" id="sectorista" name="sectorista" list="listaSectoristas" placeholder="Elige o escribe el sectorista" />
-        <datalist id="listaSectoristas"></datalist>
-        <span class="hint" id="msgSectorista">Cargando sectoristas...</span>
+      <div class="field col-span-2 sectorista-picker" id="sectoristaPicker">
+        <label for="sectorista">SECTORISTA (Hoja ADMIN • Columna B)</label>
+        <div class="input-group">
+          <input
+            type="text"
+            id="sectorista"
+            name="sectorista"
+            autocomplete="off"
+            placeholder="Haz clic para elegir o buscar sectorista..."
+          />
+          <button type="button" class="btn-secondary" id="btnCargarSectoristas" onclick="cargarSectoristas(true)">
+            🔄 Cargar lista
+          </button>
+        </div>
+        <div class="sectorista-dropdown" id="sectoristaDropdown" role="listbox"></div>
+        <span class="hint" id="msgSectorista">Lista dinámica desde ADMIN (Columna B)</span>
       </div>
     </div>
 
@@ -339,6 +420,7 @@
   const SCRIPT_ADMIN = "https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec";
 
   const dniInput = document.getElementById("dni");
+  const fichaInput = document.getElementById("ficha_familiar");
   const msgLookup = document.getElementById("msgLookup");
   const fnInput = document.getElementById("fn");
   const fechaTamInput = document.getElementById("fecha_tamizaje");
@@ -349,9 +431,20 @@
   const otroEessBox = document.getElementById("otroEessBox");
   const eessOtro = document.getElementById("eess_otro");
   const sectoristaInput = document.getElementById("sectorista");
-  const listaSectoristas = document.getElementById("listaSectoristas");
+  const sectoristaDropdown = document.getElementById("sectoristaDropdown");
+  const sectoristaPicker = document.getElementById("sectoristaPicker");
   const msgSectorista = document.getElementById("msgSectorista");
   const statusBox = document.getElementById("statusBox");
+
+  let catalogoSectoristas = [];
+
+  // Conserva texto exacto (incluidos ceros iniciales como "0712501")
+  function conservarCeroInicial(valor) {
+    if (valor === undefined || valor === null) return "";
+    const str = String(valor).trim();
+    if (!str) return "";
+    return str.startsWith("'") ? str.slice(1) : str;
+  }
 
   // Normaliza fechas (dd/mm/aaaa o yyyy-mm-dd o ISO) a yyyy-mm-dd para input[type="date"]
   function normalizarFechaISO(valor) {
@@ -374,7 +467,6 @@
     return "";
   }
 
-  // Extrae el primer valor no vacío según posibles nombres de columna en el Apps Script origen
   function pickField(obj, keys) {
     if (!obj || typeof obj !== "object") return "";
     for (const k of keys) {
@@ -382,7 +474,6 @@
         return String(obj[k]).trim();
       }
     }
-    // Búsqueda insensible a mayúsculas/espacios/guiones bajos
     const normalizedMap = {};
     for (const prop of Object.keys(obj)) {
       const norm = prop.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -397,50 +488,172 @@
     return "";
   }
 
-  // Cargar catálogo de SECTORISTAS desde SCRIPT_ADMIN
-  async function cargarSectoristas() {
-    try {
-      const res = await fetch(`${SCRIPT_ADMIN}?action=sectoristas`);
-      if (!res.ok) throw new Error("Respuesta no válida");
-      const raw = await res.json();
+  // Renderiza el menú desplegable moderno filtrando por texto ingresado
+  function renderDropdownSectoristas(filtro = "") {
+    const q = filtro.trim().toLowerCase();
+    const filtrados = q
+      ? catalogoSectoristas.filter((n) => n.toLowerCase().includes(q))
+      : catalogoSectoristas;
 
-      let items = [];
-      if (Array.isArray(raw)) {
-        items = raw;
-      } else if (Array.isArray(raw.data)) {
-        items = raw.data;
-      } else if (Array.isArray(raw.sectoristas)) {
-        items = raw.sectoristas;
+    sectoristaDropdown.innerHTML = "";
+
+    if (!filtrados.length) {
+      const empty = document.createElement("div");
+      empty.className = "sectorista-empty";
+      empty.textContent = q
+        ? `No hay coincidencias. Se usará "${filtro.trim().toUpperCase()}".`
+        : "Sin sectoristas cargados. Pulsa 'Cargar lista'.";
+      sectoristaDropdown.appendChild(empty);
+      return;
+    }
+
+    filtrados.forEach((nombre) => {
+      const item = document.createElement("div");
+      item.className = "sectorista-item" + (sectoristaInput.value.trim().toUpperCase() === nombre.toUpperCase() ? " active" : "");
+      item.setAttribute("role", "option");
+
+      const spanNombre = document.createElement("span");
+      spanNombre.textContent = nombre;
+
+      const spanTag = document.createElement("span");
+      spanTag.className = "sectorista-badge";
+      spanTag.textContent = "ADMIN";
+
+      item.appendChild(spanNombre);
+      item.appendChild(spanTag);
+
+      item.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        sectoristaInput.value = nombre;
+        cerrarDropdownSectoristas();
+      });
+
+      sectoristaDropdown.appendChild(item);
+    });
+  }
+
+  function abrirDropdownSectoristas() {
+    renderDropdownSectoristas(sectoristaInput.value);
+    sectoristaDropdown.classList.add("open");
+  }
+
+  function cerrarDropdownSectoristas() {
+    sectoristaDropdown.classList.remove("open");
+  }
+
+  // Extrae nombres de la columna B / hoja ADMIN desde cualquier formato JSON devuelto por SCRIPT_ADMIN
+  function extraerNombresColumnaB(raw) {
+    const nombres = [];
+    const excluir = new Set(["PROFESIONAL", "SECTORISTA", "NINGUNO", ""]);
+
+    const agregarNombre = (valor) => {
+      const limpio = conservarCeroInicial(valor).toUpperCase();
+      if (!limpio || excluir.has(limpio)) return;
+      if (!nombres.some((n) => n.toUpperCase() === limpio)) {
+        nombres.push(limpio);
       }
+    };
 
-      const nombres = new Set();
-      for (const item of items) {
-        if (typeof item === "string" && item.trim()) {
-          nombres.add(item.trim());
-        } else if (item && typeof item === "object") {
-          const val = pickField(item, ["SECTORISTA", "NOMBRE", "NOMBRES", "APELLIDOS Y NOMBRES", "RESPONSABLE", "SECTORISTA_NOMBRE"]);
-          if (val) nombres.add(val);
+    const procesarArreglo = (arr) => {
+      arr.forEach((fila) => {
+        if (typeof fila === "string") {
+          agregarNombre(fila);
+        } else if (Array.isArray(fila)) {
+          // Columna B corresponde al índice 1 en un arreglo [Col A, Col B, Col C...]
+          if (fila.length > 1) agregarNombre(fila[1]);
+          else if (fila.length === 1) agregarNombre(fila[0]);
+        } else if (fila && typeof fila === "object") {
+          const candidato = pickField(fila, [
+            "PROFESIONAL",
+            "B",
+            "COL_B",
+            "COLUMNA_B",
+            "SECTORISTA",
+            "NOMBRE",
+            "NOMBRES",
+            "APELLIDOS Y NOMBRES",
+            "RESPONSABLE"
+          ]);
+          agregarNombre(candidato);
+        }
+      });
+    };
+
+    if (Array.isArray(raw)) {
+      procesarArreglo(raw);
+    } else if (raw && typeof raw === "object") {
+      if (Array.isArray(raw.values)) procesarArreglo(raw.values);
+      else if (Array.isArray(raw.data)) procesarArreglo(raw.data);
+      else if (Array.isArray(raw.rows)) procesarArreglo(raw.rows);
+      else if (Array.isArray(raw.sectoristas)) procesarArreglo(raw.sectoristas);
+      else if (raw.ADMIN && Array.isArray(raw.ADMIN)) procesarArreglo(raw.ADMIN);
+      else if (raw.admin && Array.isArray(raw.admin)) procesarArreglo(raw.admin);
+    }
+
+    return nombres;
+  }
+
+  // Cargar sectoristas dinámicamente desde SCRIPT_ADMIN (hoja ADMIN, columna B)
+  async function cargarSectoristas(abrirAlTerminar = false) {
+    const btn = document.getElementById("btnCargarSectoristas");
+    btn.disabled = true;
+    msgSectorista.textContent = "Cargando sectoristas desde ADMIN (Columna B)...";
+
+    try {
+      const urlsIntento = [
+        `${SCRIPT_ADMIN}?hoja=ADMIN&columna=B`,
+        `${SCRIPT_ADMIN}?sheet=ADMIN&col=B`,
+        `${SCRIPT_ADMIN}?action=admin`,
+        SCRIPT_ADMIN
+      ];
+
+      let extraidos = [];
+      for (const url of urlsIntento) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const texto = await res.text();
+          const json = JSON.parse(texto);
+          extraidos = extraerNombresColumnaB(json);
+          if (extraidos.length > 0) break;
+        } catch (_) {
+          // Prueba siguiente variante de consulta
         }
       }
 
-      listaSectoristas.innerHTML = "";
-      nombres.forEach((nombre) => {
-        const opt = document.createElement("option");
-        opt.value = nombre;
-        listaSectoristas.appendChild(opt);
-      });
+      catalogoSectoristas = extraidos;
+      renderDropdownSectoristas(sectoristaInput.value);
 
-      msgSectorista.textContent = nombres.size > 0
-        ? `Selecciona o escribe (${nombres.size} disponibles)`
-        : "Escribe o selecciona un sectorista";
+      if (catalogoSectoristas.length > 0) {
+        msgSectorista.textContent = `✅ ${catalogoSectoristas.length} sectoristas cargados desde ADMIN (Columna B).`;
+        if (abrirAlTerminar) abrirDropdownSectoristas();
+      } else {
+        msgSectorista.textContent = "Escribe el sectorista manualmente o verifica la respuesta de SCRIPT_ADMIN.";
+      }
     } catch (err) {
-      msgSectorista.textContent = "Escribe o selecciona el sectorista";
+      msgSectorista.textContent = "Escribe o selecciona el sectorista.";
+    } finally {
+      btn.disabled = false;
     }
   }
 
+  sectoristaInput.addEventListener("focus", abrirDropdownSectoristas);
+  sectoristaInput.addEventListener("input", () => {
+    renderDropdownSectoristas(sectoristaInput.value);
+    sectoristaDropdown.classList.add("open");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!sectoristaPicker.contains(e.target)) {
+      cerrarDropdownSectoristas();
+    }
+  });
+
   // Buscar datos de Identificación/Filiación y Ubicación/Contacto/Seguimiento desde WEB_APP_URL
   async function buscarDatosPorDni() {
-    const dni = dniInput.value.trim();
+    const dni = conservarCeroInicial(dniInput.value);
+    dniInput.value = dni;
+
     if (!dni) {
       msgLookup.textContent = "Ingresa un DNI o CNV para buscar.";
       return;
@@ -454,10 +667,10 @@
 
       let registro = null;
       if (Array.isArray(raw)) {
-        registro = raw.find((r) => String(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])).trim() === dni) || null;
+        registro = raw.find((r) => conservarCeroInicial(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])) === dni) || null;
       } else if (raw && typeof raw === "object") {
         if (Array.isArray(raw.data)) {
-          registro = raw.data.find((r) => String(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])).trim() === dni) || null;
+          registro = raw.data.find((r) => conservarCeroInicial(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])) === dni) || null;
         } else if (raw.found === false || raw.status === "not_found") {
           registro = null;
         } else {
@@ -470,7 +683,6 @@
         return;
       }
 
-      // Sección 1: Datos de Identificación y Filiación
       const apNom = pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "APELLIDOS Y NOMBRES DEL NIÑO", "NOMBRE COMPLETO"]);
       if (apNom) document.getElementById("apellidos_nombres").value = apNom;
 
@@ -492,7 +704,7 @@
       if (hc) document.getElementById("historia_clinica").value = hc;
 
       const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FF"]);
-      if (ff) document.getElementById("ficha_familiar").value = ff;
+      if (ff) fichaInput.value = conservarCeroInicial(ff);
 
       const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL", "ESTADO CIVIL (MADRE)"]).toUpperCase();
       if (ecRaw) {
@@ -501,7 +713,6 @@
         if (matchEc) ecSelect.value = matchEc.value;
       }
 
-      // Sección 2: Ubicación, Contacto y Seguimiento
       const tel1 = pickField(registro, ["TELEFONO", "TELEFONO 1", "TELEFONO1", "CELULAR", "CELULAR 1"]);
       if (tel1) document.getElementById("telefono").value = tel1;
 
@@ -529,10 +740,10 @@
 
       const sectorista = pickField(registro, ["SECTORISTA", "RESPONSABLE SECTOR", "RESPONSABLE DE SECTOR"]);
       if (sectorista) {
-        sectoristaInput.value = sectorista;
+        sectoristaInput.value = conservarCeroInicial(sectorista);
       } else {
         sectoristaInput.value = "";
-        sectoristaInput.focus();
+        abrirDropdownSectoristas();
       }
 
       msgLookup.textContent = "✅ Datos cargados desde el padrón.";
@@ -542,7 +753,8 @@
   }
 
   dniInput.addEventListener("blur", () => {
-    if (dniInput.value.trim().length >= 8) {
+    dniInput.value = conservarCeroInicial(dniInput.value);
+    if (dniInput.value.length >= 6) {
       buscarDatosPorDni();
     }
   });
@@ -552,6 +764,10 @@
       e.preventDefault();
       buscarDatosPorDni();
     }
+  });
+
+  fichaInput.addEventListener("blur", () => {
+    fichaInput.value = conservarCeroInicial(fichaInput.value);
   });
 
   // 1. Sincronizar fecha mínima de tamizaje con FN
@@ -647,7 +863,6 @@
     );
   }
 
-  // Formatear yyyy-mm-dd a dd/mm/aaaa para Google Sheets
   function formatearFechaDMY(isoDate) {
     if (!isoDate) return "";
     const [yyyy, mm, dd] = isoDate.split("-");
@@ -662,6 +877,7 @@
       document.getElementById("errFecha").style.display = "none";
       msgLookup.textContent = "";
       statusBox.style.display = "none";
+      cerrarDropdownSectoristas();
     }, 10);
   }
 
@@ -693,12 +909,12 @@
       : eessSelect.value;
 
     const payload = {
-      dni: document.getElementById("dni").value.trim(),
+      dni: conservarCeroInicial(dniInput.value),
       apellidos_nombres: document.getElementById("apellidos_nombres").value.trim(),
       fn: formatearFechaDMY(fnInput.value),
       sexo: document.getElementById("sexo").value,
       historia_clinica: document.getElementById("historia_clinica").value.trim(),
-      ficha_familiar: document.getElementById("ficha_familiar").value.trim(),
+      ficha_familiar: conservarCeroInicial(fichaInput.value),
       telefono: document.getElementById("telefono").value.trim(),
       estado_civil: document.getElementById("estado_civil").value,
       sector: document.getElementById("sector").value.trim(),
@@ -745,7 +961,7 @@
   });
 
   // Inicializar catálogo de sectoristas al cargar la página
-  cargarSectoristas();
+  cargarSectoristas(false);
 </script>
 
 </body>
