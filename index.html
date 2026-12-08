@@ -572,6 +572,136 @@
       align-items: center;
     }
 
+    /* Overlay central "Espere Tamizadora" con planta de pie de bebé */
+    .consult-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 16, 40, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .consult-overlay.open {
+      display: flex;
+    }
+
+    .consult-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
+      border: 2px solid #f472b6;
+      border-radius: 24px;
+      padding: 28px 34px;
+      box-shadow: 0 24px 60px rgba(190, 24, 93, 0.28);
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      animation: modalPop 0.18s ease-out;
+    }
+
+    .footprint-pulse {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.26);
+      animation: latidoPiecito 1.15s ease-in-out infinite;
+    }
+
+    @keyframes latidoPiecito {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    .consult-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #be185d;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+
+    /* Modal cariñoso con talón de piecito para alertas y felicitación */
+    .baby-alert-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 16, 40, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .baby-alert-backdrop.open {
+      display: flex;
+    }
+
+    .baby-alert-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
+      border: 2px solid #f472b6;
+      border-radius: 24px;
+      padding: 26px 24px 22px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(190, 24, 93, 0.3);
+      animation: modalPop 0.18s ease-out;
+    }
+
+    .heel-badge {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fce7f3 0%, #f9a8d4 100%);
+      border: 1.5px solid #f472b6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.2);
+    }
+
+    .baby-alert-heading {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #be185d;
+    }
+
+    .baby-alert-message {
+      margin: 0 0 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #4a253a;
+      line-height: 1.48;
+    }
+
+    .btn-baby-ok {
+      background: linear-gradient(120deg, #ec4899 0%, #db2777 100%);
+      color: #fff;
+      border: none;
+      padding: 10px 26px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-baby-ok:hover {
+      background: linear-gradient(120deg, #db2777 0%, #be185d 100%);
+      transform: translateY(-1px);
+    }
+
     /* Modal elegante estilo selector para Sector y Sectorista */
     .picker-modal-backdrop {
       display: none;
@@ -1196,7 +1326,7 @@
           <label for="tipo_parto">TIPO DE PARTO <span class="req">*</span></label>
           <select id="tipo_parto" name="tipo_parto" required>
             <option value="">Seleccionar...</option>
-            <option value="Normal">Normal</option>
+            <option value="Normal" selected>Normal</option>
             <option value="Cesarea">Cesarea</option>
           </select>
         </div>
@@ -1253,7 +1383,7 @@
 
       <div class="actions">
         <button type="reset" onclick="limpiarFormulario()">Limpiar</button>
-        <button type="submit" id="btnGuardar">Guardar en Google Sheets</button>
+        <button type="submit" id="btnGuardar">Guardar Tamizaje</button>
       </div>
     </form>
   </section>
@@ -1383,6 +1513,41 @@
   </section>
 </div>
 
+<!-- OVERLAY CENTRAL "ESPERE TAMIZADORA" CON PLANTA DE PIE DE BEBÉ -->
+<div id="consultOverlay" class="consult-overlay" role="status" aria-live="polite">
+  <div class="consult-card">
+    <div class="footprint-pulse" aria-hidden="true">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <ellipse cx="14.5" cy="12" rx="3.2" ry="4.4" transform="rotate(-14 14.5 12)" fill="#be185d"/>
+        <ellipse cx="21" cy="9.5" rx="2.8" ry="3.8" transform="rotate(-5 21 9.5)" fill="#be185d"/>
+        <ellipse cx="26.8" cy="10.2" rx="2.5" ry="3.4" transform="rotate(6 26.8 10.2)" fill="#be185d"/>
+        <ellipse cx="31.8" cy="12.5" rx="2.2" ry="3" transform="rotate(15 31.8 12.5)" fill="#be185d"/>
+        <ellipse cx="35.6" cy="15.8" rx="1.9" ry="2.6" transform="rotate(24 35.6 15.8)" fill="#be185d"/>
+        <path d="M15.2 18.8C13.2 21.8 13.4 26.2 15.6 29.8C17.4 32.8 17.5 36.2 18.8 38.6C20.2 41.2 23.6 42.1 26.5 40.8C29.4 39.5 30.8 36.4 31.4 33.1C32.1 29.1 35.2 25.6 35.4 21.4C35.6 18.1 32.8 16.3 29.6 16.5C26.4 16.7 23.8 17.8 21.2 17.2C18.6 16.6 16.5 16.8 15.2 18.8Z" fill="#be185d"/>
+      </svg>
+    </div>
+    <p class="consult-title">Espere Tamizadora</p>
+  </div>
+</div>
+
+<!-- MODAL CARIÑOSO CON TALÓN DE PIECITO PARA ALERTAS Y FELICITACIONES -->
+<div id="babyAlertBackdrop" class="baby-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="babyAlertTitle">
+  <div class="baby-alert-card">
+    <div class="heel-badge" aria-hidden="true">
+      <!-- Talón de piecito de bebé -->
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <path d="M16 14C16 11.8 17.8 10 20 10C22.2 10 24 11.8 24 14V19H16V14Z" fill="#db2777"/>
+        <path d="M25 15.5C25 13.6 26.6 12 28.5 12C30.4 12 32 13.6 32 15.5V20H25V15.5Z" fill="#db2777"/>
+        <path d="M15 21C15 19.6 16.1 18.5 17.5 18.5H31.5C33.4 18.5 35 20.1 35 22V27.5C35 33.8 30.3 39 24.5 39C18.7 39 14.5 34.4 14.5 28.5C14.5 25.5 15 23 15 21Z" fill="#be185d"/>
+        <circle cx="24.5" cy="30.5" r="5.5" fill="#fce7f3"/>
+      </svg>
+    </div>
+    <h2 id="babyAlertTitle" class="baby-alert-heading">Con mucho cariño</h2>
+    <p id="babyAlertMessage" class="baby-alert-message"></p>
+    <button type="button" class="btn-baby-ok" onclick="cerrarAlertaPiecito()">Aceptar</button>
+  </div>
+</div>
+
 <!-- MODAL ELEGANTE PARA SELECCIONAR SECTOR O SECTORISTA -->
 <div id="pickerModalBackdrop" class="picker-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitleText">
   <div class="picker-modal-card">
@@ -1421,6 +1586,7 @@
   const SCRIPT_ADMIN = "https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec";
   const URL_RESULTADOS_INMP = "http://tamizaje.inmp.gob.pe/";
   const EESS_POR_DEFECTO = "C.S. Castillo Grande";
+  const PARTO_POR_DEFECTO = "Normal";
 
   const dniInput = document.getElementById("dni");
   const fichaInput = document.getElementById("ficha_familiar");
@@ -1438,6 +1604,7 @@
   const msgLookup = document.getElementById("msgLookup");
   const fnInput = document.getElementById("fn");
   const fechaTamInput = document.getElementById("fecha_tamizaje");
+  const tipoPartoSelect = document.getElementById("tipo_parto");
   const egInput = document.getElementById("edad_gestacional");
   const pesoInput = document.getElementById("peso_nacer");
   const condicionInput = document.getElementById("condicion_clinica");
@@ -1450,6 +1617,11 @@
   const sectoristaInput = document.getElementById("sectorista");
   const msgSectorista = document.getElementById("msgSectorista");
   const statusBox = document.getElementById("statusBox");
+
+  const consultOverlay = document.getElementById("consultOverlay");
+  const babyAlertBackdrop = document.getElementById("babyAlertBackdrop");
+  const babyAlertTitle = document.getElementById("babyAlertTitle");
+  const babyAlertMessage = document.getElementById("babyAlertMessage");
 
   const whatsappPromptBox = document.getElementById("whatsappPromptBox");
   const whatsappResumen = document.getElementById("whatsappResumen");
@@ -1490,6 +1662,32 @@
     "juntos",
     "sectorista"
   ];
+
+  function obtenerFechaHoyISO() {
+    const ahora = new Date();
+    const y = ahora.getFullYear();
+    const m = String(ahora.getMonth() + 1).padStart(2, "0");
+    const d = String(ahora.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function mostrarEsperaTamizadora(mostrar) {
+    consultOverlay.classList.toggle("open", Boolean(mostrar));
+  }
+
+  function mostrarAlertaPiecito(mensaje, titulo = "Con mucho cariño") {
+    babyAlertTitle.textContent = titulo;
+    babyAlertMessage.textContent = mensaje;
+    babyAlertBackdrop.classList.add("open");
+  }
+
+  function cerrarAlertaPiecito() {
+    babyAlertBackdrop.classList.remove("open");
+  }
+
+  babyAlertBackdrop.addEventListener("click", (e) => {
+    if (e.target === babyAlertBackdrop) cerrarAlertaPiecito();
+  });
 
   function cambiarPestana(tabId) {
     document.querySelectorAll(".tab-btn").forEach((b) => {
@@ -1803,11 +2001,13 @@
     }
   }
 
-  function establecerEessPorDefecto() {
+  function establecerValoresPorDefecto() {
     eessSelect.value = EESS_POR_DEFECTO;
     otroEessBox.style.display = "none";
     eessOtro.required = false;
     eessOtro.value = "";
+    tipoPartoSelect.value = PARTO_POR_DEFECTO;
+    fechaTamInput.value = obtenerFechaHoyISO();
   }
 
   function limpiarCamposParaNuevaConsulta(dniPreservado = "") {
@@ -1831,6 +2031,8 @@
           el.value = "NO";
         } else if (el.id === "eess_select") {
           el.value = EESS_POR_DEFECTO;
+        } else if (el.id === "tipo_parto") {
+          el.value = PARTO_POR_DEFECTO;
         } else {
           el.selectedIndex = 0;
         }
@@ -1841,7 +2043,7 @@
       }
     });
 
-    establecerEessPorDefecto();
+    establecerValoresPorDefecto();
     document.getElementById("errEg").style.display = "none";
     document.getElementById("errFecha").style.display = "none";
     statusBox.style.display = "none";
@@ -1856,7 +2058,7 @@
     editModeInput.value = "false";
     editRowInput.value = "";
     editTargetDniInput.value = "";
-    document.getElementById("btnGuardar").textContent = "Guardar en Google Sheets";
+    document.getElementById("btnGuardar").textContent = "Guardar Tamizaje";
     if (limpiarBanner) {
       editModeBanner.classList.remove("show");
     }
@@ -1927,12 +2129,20 @@
     if (peso !== "") pesoInput.value = peso;
 
     const tipoParto = pickField(registro, ["TIPO DE PARTO", "TIPO_PARTO"]);
-    if (tipoParto) document.getElementById("tipo_parto").value = tipoParto;
+    if (tipoParto) {
+      tipoPartoSelect.value = tipoParto;
+    } else {
+      tipoPartoSelect.value = PARTO_POR_DEFECTO;
+    }
 
     calcularCondicionClinica();
 
     const fechaTamIso = normalizarFechaISO(pickField(registro, ["FECHA DE TAMIZAJE", "FECHA_TAMIZAJE"]));
-    if (fechaTamIso) fechaTamInput.value = fechaTamIso;
+    if (fechaTamIso) {
+      fechaTamInput.value = fechaTamIso;
+    } else {
+      fechaTamInput.value = obtenerFechaHoyISO();
+    }
 
     const eessVal = pickField(registro, ["EESS DE TAMIZAJE", "EESS_TAMIZAJE"]);
     if (eessVal) {
@@ -1953,7 +2163,9 @@
         eessOtro.value = eessVal;
       }
     } else {
-      establecerEessPorDefecto();
+      eessSelect.value = EESS_POR_DEFECTO;
+      otroEessBox.style.display = "none";
+      eessOtro.required = false;
     }
 
     const obs = pickField(registro, ["OBSERVACIONES", "OBERVACIONES"]);
@@ -1966,11 +2178,11 @@
       editTargetDniInput.value = conservarCeroInicial(dniInput.value);
       editModeBanner.classList.add("show");
       editModeText.textContent = `✏️ Editando registro existente de ${apNom || dniInput.value}${filaNum ? ` (Fila ${filaNum})` : ""}.`;
-      document.getElementById("btnGuardar").textContent = "Actualizar registro en Google Sheets";
+      document.getElementById("btnGuardar").textContent = "Guardar Tamizaje";
       evaluarPromptWhatsapp({
         apellidos_nombres: apNom,
         telefono: tel1,
-        fecha_tamizaje: formatearFechaDMY(fechaTamIso)
+        fecha_tamizaje: formatearFechaDMY(fechaTamInput.value)
       });
     }
   }
@@ -2022,14 +2234,16 @@
     limpiarCamposParaNuevaConsulta(dni);
 
     if (!dni) {
-      msgLookup.textContent = "Ingresa un DNI o CNV para buscar.";
+      mostrarAlertaPiecito("Ingresa el DNI o CNV de nuestro bebé para buscarlo con cariño.", "Dulce aviso");
       return;
     }
 
-    msgLookup.textContent = "Consultando registro...";
-    await verificarSiYaEstaTamizado(dni);
+    mostrarEsperaTamizadora(true);
+    msgLookup.textContent = "";
 
     try {
+      await verificarSiYaEstaTamizado(dni);
+
       const res = await fetch(`${WEB_APP_URL}?dni=${encodeURIComponent(dni)}`);
       if (!res.ok) throw new Error("Error de red");
       const raw = await res.json();
@@ -2067,6 +2281,8 @@
         : "Datos cargados correctamente.";
     } catch (err) {
       msgLookup.textContent = "Completa o verifica los datos manualmente.";
+    } finally {
+      mostrarEsperaTamizadora(false);
     }
   }
 
@@ -2155,7 +2371,7 @@
   function obtenerGPS() {
     const geoInput = document.getElementById("georeferencia");
     if (!navigator.geolocation) {
-      alert("Tu navegador no soporta geolocalización.");
+      mostrarAlertaPiecito("No podemos activar el GPS en este dispositivo, por favor verifica los permisos de ubicación.", "Cariñito de ayuda");
       return;
     }
     geoInput.value = "Obteniendo ubicación...";
@@ -2165,7 +2381,7 @@
       },
       () => {
         geoInput.value = "";
-        alert("No se pudo obtener la ubicación. Activa el GPS.");
+        mostrarAlertaPiecito("No pudimos captar el GPS esta vez; activa tu ubicación para abrazar mejor cada casita.", "Cariñito de ayuda");
       },
       { enableHighAccuracy: true }
     );
@@ -2178,7 +2394,7 @@
     ocultarAlertaExistente();
     cancelarModoEdicion(true);
     setTimeout(() => {
-      establecerEessPorDefecto();
+      establecerValoresPorDefecto();
       condicionInput.value = "";
       document.getElementById("errEg").style.display = "none";
       document.getElementById("errFecha").style.display = "none";
@@ -2283,19 +2499,19 @@
 
     const eg = parseInt(egInput.value, 10);
     if (isNaN(eg) || eg < 20 || eg > 45) {
-      alert("La Edad Gestacional debe estar entre 20 y 45 semanas.");
+      mostrarAlertaPiecito("La edad gestacional de nuestro tesorito debe estar entre 20 y 45 semanas.", "Con mucho cariño");
       egInput.focus();
       return;
     }
 
     if (fnInput.value && fechaTamInput.value < fnInput.value) {
-      alert("La Fecha de Tamizaje no puede ser menor a la Fecha de Nacimiento.");
+      mostrarAlertaPiecito("La fecha de tamizaje no puede ser anterior al nacimiento de nuestro bebé.", "Con mucho cariño");
       fechaTamInput.focus();
       return;
     }
 
     if (!form.checkValidity()) {
-      form.reportValidity();
+      mostrarAlertaPiecito("Por favor completa los campitos obligatorios con * para cuidar bien a nuestro bebé.", "Con mucho cariño");
       return;
     }
 
@@ -2326,7 +2542,7 @@
       sectorista: sectoristaInput.value.trim(),
       edad_gestacional: eg,
       peso_nacer: parseFloat(pesoInput.value),
-      tipo_parto: document.getElementById("tipo_parto").value,
+      tipo_parto: tipoPartoSelect.value,
       condicion_clinica: condicionInput.value,
       fecha_tamizaje: formatearFechaDMY(fechaTamInput.value),
       eess_tamizaje: eessFinal,
@@ -2335,7 +2551,7 @@
 
     const btn = document.getElementById("btnGuardar");
     btn.disabled = true;
-    btn.textContent = esEdicion ? "Actualizando..." : "Guardando...";
+    btn.textContent = "Guardando Tamizaje";
     statusBox.style.display = "none";
 
     try {
@@ -2346,29 +2562,19 @@
         body: JSON.stringify(payload)
       });
 
-      const actualizadoEnPadron = await sincronizarModificacionesPadron(payload);
-
-      statusBox.className = "ok";
-      if (esEdicion) {
-        statusBox.textContent = "✅ Registro actualizado correctamente en Google Sheets.";
-      } else {
-        statusBox.textContent = actualizadoEnPadron
-          ? "✅ Registro guardado y cambios sincronizados en la hoja de origen."
-          : "✅ Registro enviado correctamente a Google Sheets.";
-      }
+      await sincronizarModificacionesPadron(payload);
 
       evaluarPromptWhatsapp(payload);
       registrosTamizadosCache = [];
 
       form.reset();
       limpiarFormulario();
-      statusBox.style.display = "block";
+      mostrarAlertaPiecito("Felicitaciones Tamizadito", "¡Qué alegría!");
     } catch (err) {
-      statusBox.className = "err";
-      statusBox.textContent = "❌ Error de conexión al guardar. Verifica tu internet o la URL del Script.";
+      mostrarAlertaPiecito("Hubo un pequeño tropiezo al guardar; inténtalo nuevamente con calma.", "Con mucho cariño");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Guardar en Google Sheets";
+      btn.textContent = "Guardar Tamizaje";
     }
   });
 
@@ -2509,7 +2715,7 @@
       renderizarMapaTamizados();
       document.getElementById("msgExport").textContent = `🗑️ Registro de ${nombre} eliminado de tamizaje.`;
     } catch (err) {
-      alert("No se pudo eliminar el registro de tamizaje. Verifica tu conexión.");
+      mostrarAlertaPiecito("No pudimos completar ese cambio ahora; inténtalo de nuevo con calma.", "Con mucho cariño");
     }
   }
 
@@ -2524,7 +2730,7 @@
   function exportarExcelFiltrado() {
     const filtrados = obtenerRegistrosFiltrados();
     if (!filtrados.length) {
-      alert("No hay registros filtrados para exportar a Excel.");
+      mostrarAlertaPiecito("Aún no hay registros en este filtro para preparar tu Excel.", "Con mucho cariño");
       return;
     }
 
@@ -2806,8 +3012,8 @@
     renderizarBarras(document.getElementById("statsPorSector"), porSector, false);
   }
 
-  // Asegurar selección por defecto y cargar catálogos en segundo plano
-  establecerEessPorDefecto();
+  // Inicializar valores por defecto y catálogos al cargar
+  establecerValoresPorDefecto();
   cargarSectoristas(false);
   cargarSectores(false);
 </script>
