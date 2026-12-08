@@ -88,11 +88,12 @@
     }
 
     .hint { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .lookup-msg { font-size: 0.76rem; color: var(--primary); margin-top: 3px; min-height: 16px; }
     .error-msg { font-size: 0.78rem; color: var(--danger); margin-top: 3px; display: none; }
 
-    .geo-row { display: flex; gap: 6px; }
-    .geo-row input { flex: 1; }
-    .btn-geo {
+    .input-group { display: flex; gap: 6px; }
+    .input-group input { flex: 1; min-width: 0; }
+    .btn-secondary {
       background: #e2e8f0;
       border: none;
       border-radius: 7px;
@@ -103,7 +104,7 @@
       color: #334155;
       white-space: nowrap;
     }
-    .btn-geo:hover { background: #cbd5e1; }
+    .btn-secondary:hover { background: #cbd5e1; }
 
     .actions {
       margin-top: 26px;
@@ -162,8 +163,12 @@
     <div class="grid">
       <div class="field">
         <label for="dni">DNI / CNV <span class="req">*</span></label>
-        <input type="text" id="dni" name="dni" maxlength="12" pattern="[0-9]{8,12}" required placeholder="Ej. 78451236" />
+        <div class="input-group">
+          <input type="text" id="dni" name="dni" maxlength="12" pattern="[0-9]{8,12}" required placeholder="Ej. 78451236" />
+          <button type="button" class="btn-secondary" id="btnBuscarDni" onclick="buscarDatosPorDni()">🔍 Buscar</button>
+        </div>
         <span class="hint">8 dígitos (DNI) o código CNV</span>
+        <span class="lookup-msg" id="msgLookup"></span>
       </div>
 
       <div class="field col-span-2">
@@ -238,9 +243,9 @@
 
       <div class="field">
         <label for="georeferencia">GEOREFERENCIA (Lat, Lng)</label>
-        <div class="geo-row">
+        <div class="input-group">
           <input type="text" id="georeferencia" name="georeferencia" placeholder="-9.295, -76.001" />
-          <button type="button" class="btn-geo" onclick="obtenerGPS()">📍 GPS</button>
+          <button type="button" class="btn-secondary" onclick="obtenerGPS()">📍 GPS</button>
         </div>
       </div>
 
@@ -254,7 +259,9 @@
 
       <div class="field">
         <label for="sectorista">SECTORISTA</label>
-        <input type="text" id="sectorista" name="sectorista" placeholder="Nombre del responsable de sector" />
+        <input type="text" id="sectorista" name="sectorista" list="listaSectoristas" placeholder="Elige o escribe el sectorista" />
+        <datalist id="listaSectoristas"></datalist>
+        <span class="hint" id="msgSectorista">Cargando sectoristas...</span>
       </div>
     </div>
 
@@ -327,9 +334,12 @@
 </div>
 
 <script>
-  // PEGA AQUÍ LA URL DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT:
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdXerxGAAM7C-Vq0C9rC80Zcqdxi2-H_hsh1ltkHpiBYUdbz9FZ9NqUxLK9x0DODgHg/exec";
+  const tamizajeneo = "https://script.google.com/macros/s/AKfycbzIdXerxGAAM7C-Vq0C9rC80Zcqdxi2-H_hsh1ltkHpiBYUdbz9FZ9NqUxLK9x0DODgHg/exec";
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzV4-amqK-0j0KkL5D1ukGwVOMdwdzVdlUd7hnaQT3RlBDM-61tTo6oAaiXn7kYtD4xZA/exec";
+  const SCRIPT_ADMIN = "https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec";
 
+  const dniInput = document.getElementById("dni");
+  const msgLookup = document.getElementById("msgLookup");
   const fnInput = document.getElementById("fn");
   const fechaTamInput = document.getElementById("fecha_tamizaje");
   const egInput = document.getElementById("edad_gestacional");
@@ -338,7 +348,211 @@
   const eessSelect = document.getElementById("eess_select");
   const otroEessBox = document.getElementById("otroEessBox");
   const eessOtro = document.getElementById("eess_otro");
+  const sectoristaInput = document.getElementById("sectorista");
+  const listaSectoristas = document.getElementById("listaSectoristas");
+  const msgSectorista = document.getElementById("msgSectorista");
   const statusBox = document.getElementById("statusBox");
+
+  // Normaliza fechas (dd/mm/aaaa o yyyy-mm-dd o ISO) a yyyy-mm-dd para input[type="date"]
+  function normalizarFechaISO(valor) {
+    if (!valor) return "";
+    const str = String(valor).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      return str.slice(0, 10);
+    }
+    const partes = str.split(/[\/\-]/);
+    if (partes.length === 3 && partes[2].length === 4) {
+      const dd = partes[0].padStart(2, "0");
+      const mm = partes[1].padStart(2, "0");
+      const yyyy = partes[2];
+      return `${yyyy}-${mm}-${dd}`;
+    }
+    const d = new Date(str);
+    if (!isNaN(d.getTime())) {
+      return d.toISOString().slice(0, 10);
+    }
+    return "";
+  }
+
+  // Extrae el primer valor no vacío según posibles nombres de columna en el Apps Script origen
+  function pickField(obj, keys) {
+    if (!obj || typeof obj !== "object") return "";
+    for (const k of keys) {
+      if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+        return String(obj[k]).trim();
+      }
+    }
+    // Búsqueda insensible a mayúsculas/espacios/guiones bajos
+    const normalizedMap = {};
+    for (const prop of Object.keys(obj)) {
+      const norm = prop.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      normalizedMap[norm] = obj[prop];
+    }
+    for (const k of keys) {
+      const norm = k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (normalizedMap[norm] !== undefined && normalizedMap[norm] !== null && String(normalizedMap[norm]).trim() !== "") {
+        return String(normalizedMap[norm]).trim();
+      }
+    }
+    return "";
+  }
+
+  // Cargar catálogo de SECTORISTAS desde SCRIPT_ADMIN
+  async function cargarSectoristas() {
+    try {
+      const res = await fetch(`${SCRIPT_ADMIN}?action=sectoristas`);
+      if (!res.ok) throw new Error("Respuesta no válida");
+      const raw = await res.json();
+
+      let items = [];
+      if (Array.isArray(raw)) {
+        items = raw;
+      } else if (Array.isArray(raw.data)) {
+        items = raw.data;
+      } else if (Array.isArray(raw.sectoristas)) {
+        items = raw.sectoristas;
+      }
+
+      const nombres = new Set();
+      for (const item of items) {
+        if (typeof item === "string" && item.trim()) {
+          nombres.add(item.trim());
+        } else if (item && typeof item === "object") {
+          const val = pickField(item, ["SECTORISTA", "NOMBRE", "NOMBRES", "APELLIDOS Y NOMBRES", "RESPONSABLE", "SECTORISTA_NOMBRE"]);
+          if (val) nombres.add(val);
+        }
+      }
+
+      listaSectoristas.innerHTML = "";
+      nombres.forEach((nombre) => {
+        const opt = document.createElement("option");
+        opt.value = nombre;
+        listaSectoristas.appendChild(opt);
+      });
+
+      msgSectorista.textContent = nombres.size > 0
+        ? `Selecciona o escribe (${nombres.size} disponibles)`
+        : "Escribe o selecciona un sectorista";
+    } catch (err) {
+      msgSectorista.textContent = "Escribe o selecciona el sectorista";
+    }
+  }
+
+  // Buscar datos de Identificación/Filiación y Ubicación/Contacto/Seguimiento desde WEB_APP_URL
+  async function buscarDatosPorDni() {
+    const dni = dniInput.value.trim();
+    if (!dni) {
+      msgLookup.textContent = "Ingresa un DNI o CNV para buscar.";
+      return;
+    }
+
+    msgLookup.textContent = "Buscando datos...";
+    try {
+      const res = await fetch(`${WEB_APP_URL}?dni=${encodeURIComponent(dni)}`);
+      if (!res.ok) throw new Error("Error de red");
+      const raw = await res.json();
+
+      let registro = null;
+      if (Array.isArray(raw)) {
+        registro = raw.find((r) => String(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])).trim() === dni) || null;
+      } else if (raw && typeof raw === "object") {
+        if (Array.isArray(raw.data)) {
+          registro = raw.data.find((r) => String(pickField(r, ["DNI", "CNV", "DNI / CNV", "DOCUMENTO"])).trim() === dni) || null;
+        } else if (raw.found === false || raw.status === "not_found") {
+          registro = null;
+        } else {
+          registro = raw.record || raw.data || raw;
+        }
+      }
+
+      if (!registro || !pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "NOMBRE", "DNI", "SEXO", "SECTOR"])) {
+        msgLookup.textContent = "No se encontraron datos previos; puedes llenarlos manualmente.";
+        return;
+      }
+
+      // Sección 1: Datos de Identificación y Filiación
+      const apNom = pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "APELLIDOS Y NOMBRES DEL NIÑO", "NOMBRE COMPLETO"]);
+      if (apNom) document.getElementById("apellidos_nombres").value = apNom;
+
+      const fnRaw = pickField(registro, ["FN", "FECHA DE NACIMIENTO", "FECHA_NACIMIENTO", "FECHA NACIMIENTO"]);
+      const fnIso = normalizarFechaISO(fnRaw);
+      if (fnIso) {
+        fnInput.value = fnIso;
+        fnInput.dispatchEvent(new Event("change"));
+      }
+
+      const sexoRaw = pickField(registro, ["SEXO", "GENERO"]).toUpperCase();
+      if (sexoRaw === "M" || sexoRaw.startsWith("MASC")) {
+        document.getElementById("sexo").value = "MASCULINO";
+      } else if (sexoRaw === "F" || sexoRaw.startsWith("FEM")) {
+        document.getElementById("sexo").value = "FEMENINO";
+      }
+
+      const hc = pickField(registro, ["HISTORIA CLINICA", "HISTORIA_CLINICA", "HC", "N° HC"]);
+      if (hc) document.getElementById("historia_clinica").value = hc;
+
+      const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FF"]);
+      if (ff) document.getElementById("ficha_familiar").value = ff;
+
+      const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL", "ESTADO CIVIL (MADRE)"]).toUpperCase();
+      if (ecRaw) {
+        const ecSelect = document.getElementById("estado_civil");
+        const matchEc = Array.from(ecSelect.options).find((o) => o.value === ecRaw || ecRaw.includes(o.value));
+        if (matchEc) ecSelect.value = matchEc.value;
+      }
+
+      // Sección 2: Ubicación, Contacto y Seguimiento
+      const tel1 = pickField(registro, ["TELEFONO", "TELEFONO 1", "TELEFONO1", "CELULAR", "CELULAR 1"]);
+      if (tel1) document.getElementById("telefono").value = tel1;
+
+      const tel2 = pickField(registro, ["TELEFONO-2", "TELEFONO 2", "TELEFONO2", "CELULAR 2"]);
+      if (tel2) document.getElementById("telefono_2").value = tel2;
+
+      const sector = pickField(registro, ["SECTOR", "SECTOR / LOCALIDAD"]);
+      if (sector) document.getElementById("sector").value = sector;
+
+      const mz = pickField(registro, ["MZ", "MZ / LOTE", "MANZANA"]);
+      if (mz) document.getElementById("mz").value = mz;
+
+      const refDir = pickField(registro, ["REFERENCIA DE DIRECCION", "REFERENCIA_DIRECCION", "DIRECCION", "DIRECCIÓN"]);
+      if (refDir) document.getElementById("referencia_direccion").value = refDir;
+
+      const geo = pickField(registro, ["GEOREFERENCIA", "GEO", "COORDENADAS"]);
+      if (geo) document.getElementById("georeferencia").value = geo;
+
+      const juntosRaw = pickField(registro, ["JUNTOS", "PROGRAMA JUNTOS", "PROGRAMA_JUNTOS"]).toUpperCase();
+      if (juntosRaw === "SI" || juntosRaw === "SÍ" || juntosRaw === "1" || juntosRaw === "TRUE") {
+        document.getElementById("juntos").value = "SI";
+      } else if (juntosRaw === "NO" || juntosRaw === "0" || juntosRaw === "FALSE") {
+        document.getElementById("juntos").value = "NO";
+      }
+
+      const sectorista = pickField(registro, ["SECTORISTA", "RESPONSABLE SECTOR", "RESPONSABLE DE SECTOR"]);
+      if (sectorista) {
+        sectoristaInput.value = sectorista;
+      } else {
+        sectoristaInput.value = "";
+        sectoristaInput.focus();
+      }
+
+      msgLookup.textContent = "✅ Datos cargados desde el padrón.";
+    } catch (err) {
+      msgLookup.textContent = "No se pudo consultar automáticamente; completa los campos manualmente.";
+    }
+  }
+
+  dniInput.addEventListener("blur", () => {
+    if (dniInput.value.trim().length >= 8) {
+      buscarDatosPorDni();
+    }
+  });
+
+  dniInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      buscarDatosPorDni();
+    }
+  });
 
   // 1. Sincronizar fecha mínima de tamizaje con FN
   fnInput.addEventListener("change", () => {
@@ -363,7 +577,7 @@
     }
   });
 
-  // 2. Cálculo automático de CONDICION CLINICA según tus reglas exactas
+  // 2. Cálculo automático de CONDICION CLINICA según reglas exactas
   function calcularCondicionClinica() {
     const eg = parseInt(egInput.value, 10);
     const peso = parseFloat(pesoInput.value);
@@ -446,16 +660,16 @@
       otroEessBox.style.display = "none";
       document.getElementById("errEg").style.display = "none";
       document.getElementById("errFecha").style.display = "none";
+      msgLookup.textContent = "";
       statusBox.style.display = "none";
     }, 10);
   }
 
-  // 5. Envío a Google Apps Script
+  // 5. Envío a Google Apps Script (tamizajeneo)
   document.getElementById("tamizajeForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
 
-    // Validación extra de reglas críticas
     const eg = parseInt(egInput.value, 10);
     if (isNaN(eg) || eg < 20 || eg > 45) {
       alert("La Edad Gestacional debe estar entre 20 y 45 semanas.");
@@ -493,7 +707,7 @@
       georeferencia: document.getElementById("georeferencia").value.trim(),
       telefono_2: document.getElementById("telefono_2").value.trim(),
       juntos: document.getElementById("juntos").value,
-      sectorista: document.getElementById("sectorista").value.trim(),
+      sectorista: sectoristaInput.value.trim(),
       edad_gestacional: eg,
       peso_nacer: parseFloat(pesoInput.value),
       tipo_parto: document.getElementById("tipo_parto").value,
@@ -509,9 +723,9 @@
     statusBox.style.display = "none";
 
     try {
-      await fetch(SCRIPT_URL, {
+      await fetch(tamizajeneo, {
         method: "POST",
-        mode: "no-cors", // Necesario para evitar bloqueo CORS en GitHub Pages -> Apps Script
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -529,6 +743,9 @@
       btn.textContent = "Guardar en Google Sheets";
     }
   });
+
+  // Inicializar catálogo de sectoristas al cargar la página
+  cargarSectoristas();
 </script>
 
 </body>
