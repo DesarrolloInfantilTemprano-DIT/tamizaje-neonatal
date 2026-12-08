@@ -1,504 +1,535 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Censo CSCastillo</title>
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Tamizaje Neonatal</title>
   <style>
-    :root { 
-      --primary-color: #00796b; 
-      --secondary-color: #004d40; 
-      --modal-header-color: #3f51b5; /* Azul similar a la imagen */
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
     }
-    body { background-color: #f0f4f4; color: #333; }
-    .header-panel { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; padding: 25px; border-radius: 8px 8px 0 0; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    .container { margin-top: 2%; max-width: 900px; }
-    .card { border-radius: 12px; overflow: hidden; }
-    .btn-save { background-color: var(--primary-color) !important; width: 100%; height: 50px; font-weight: bold; font-size: 1.1rem; }
-    
-    /* ESTILOS DEL LOADER SUPERIOR */
-    #loader { display: none; background: #e0f2f1; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #b2dfdb; }
-    #loader p { margin: 5px 0 0 0; font-weight: bold; color: var(--secondary-color); font-size: 0.95rem; }
 
-    .section-title { font-size: 0.9rem; font-weight: bold; color: var(--primary-color); text-transform: uppercase; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px; }
-    input.validate.invalid { border-bottom: 1px solid #ff5252 !important; box-shadow: 0 1px 0 0 #ff5252 !important; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
 
-    /* ESTILOS DEL MODAL DE SECTOR */
-    #modalSector {
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
       border-radius: 12px;
-      max-height: 85%;
-      width: 90%;
-      max-width: 550px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
     }
-    .modal-header-custom {
-      background-color: var(--modal-header-color);
-      color: white;
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 1.1rem;
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 28px;
     }
-    .modal-header-custom .modal-close {
-      color: white;
-      cursor: pointer;
-      background: none;
-      border: none;
-    }
-    .search-box-container {
-      padding: 15px 20px 5px 20px;
-    }
-    .search-input-field {
-      border: 2px solid #3f51b5 !important;
-      border-radius: 20px !important;
-      padding: 0 15px !important;
-      box-sizing: border-box !important;
-      height: 42px !important;
-      font-size: 0.95rem !important;
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+
+    form { padding: 24px 28px; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin: 22px 0 14px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
-    .search-input-field:focus {
-      box-shadow: 0 0 5px rgba(63, 81, 181, 0.5) !important;
+    .section-title:first-of-type { margin-top: 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
     }
-    .sector-list {
-      max-height: 350px;
-      overflow-y: auto;
-      margin: 0;
-      padding: 0 10px;
+    .col-span-2 { grid-column: span 2; }
+    @media (max-width: 600px) { .col-span-2 { grid-column: span 1; } }
+
+    .field { display: flex; flex-direction: column; }
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
     }
-    .sector-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 15px;
-      border-bottom: 1px solid #e0e0e0;
+    label .req { color: var(--danger); }
+
+    input, select, textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+    input[readonly] {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .error-msg { font-size: 0.78rem; color: var(--danger); margin-top: 3px; display: none; }
+
+    .geo-row { display: flex; gap: 6px; }
+    .geo-row input { flex: 1; }
+    .btn-geo {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 7px;
+      padding: 0 12px;
       cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .btn-geo:hover { background: #cbd5e1; }
+
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    button[type="submit"] {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: var(--primary-dark); }
+    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    button[type="reset"] {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #statusBox {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
-      color: #333;
-      transition: background 0.2s;
+      display: none;
     }
-    .sector-item:hover {
-      background-color: #f1f3f9;
-    }
-    .sector-item i {
-      color: #3f51b5;
-      font-size: 1.1rem;
-    }
-    .modal-footer-custom {
-      padding: 10px 20px;
-      background-color: #f5f5f5;
-      text-align: right;
-    }
+    #statusBox.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    #statusBox.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="card z-depth-3">
-    <div class="header-panel center-align">
-      <h4 style="margin:0;"><i class="material-icons medium">assignment_ind</i> CENSO SALUD</h4>
-      <p style="margin: 5px 0 0;">Bienvenido</p>
-    </div>
-    
-    <div class="card-content">
-      <!-- LOADER UBICADO EN LA PARTE SUPERIOR DEL FORMULARIO -->
-      <div id="loader" class="center-align">
-        <div class="preloader-wrapper small active">
-          <div class="spinner-layer spinner-teal-only">
-            <div class="circle-clipper left"><div class="circle"></div></div>
-            <div class="gap-patch"><div class="circle"></div></div>
-            <div class="circle-clipper right"><div class="circle"></div></div>
-          </div>
-        </div>
-        <p>Procesando información...</p>
+  <header>
+    <h1>Registro de Tamizaje Neonatal</h1>
+    <p>Formulario conectado a Google Sheets • Validación automática de criterios clínicos</p>
+  </header>
+
+  <form id="tamizajeForm" novalidate>
+    <!-- SECCIÓN 1: IDENTIFICACIÓN -->
+    <div class="section-title">1. Datos de Identificación y Filiación</div>
+    <div class="grid">
+      <div class="field">
+        <label for="dni">DNI / CNV <span class="req">*</span></label>
+        <input type="text" id="dni" name="dni" maxlength="12" pattern="[0-9]{8,12}" required placeholder="Ej. 78451236" />
+        <span class="hint">8 dígitos (DNI) o código CNV</span>
       </div>
 
-      <form id="pacienteForm">
-        <div class="row">
-          <div class="input-field col s12 m8">
-            <i class="material-icons prefix">fingerprint</i>
-            <input id="dni" type="text" class="validate" required pattern="[0-9]{8}" maxlength="8">
-            <label for="dni">DNI (Obligatorio - 8 dígitos)</label>
-          </div>
-          <div class="col s12 m4">
-            <button type="button" class="btn waves-effect blue darken-3" onclick="buscarDNI()" style="width:100%; margin-top:15px;">
-              <i class="material-icons left">search</i> Verificar
-            </button>
-          </div>
-        </div>
+      <div class="field col-span-2">
+        <label for="apellidos_nombres">APELLIDOS Y NOMBRES <span class="req">*</span></label>
+        <input type="text" id="apellidos_nombres" name="apellidos_nombres" required placeholder="APELLIDO PATERNO MATERNO, NOMBRES" />
+      </div>
 
-        <div class="section-title">Datos Personales</div>
-        <div class="row">
-          <div class="input-field col s12">
-            <i class="material-icons prefix">person</i>
-            <input id="nombreB" type="text" class="validate" required style="text-transform: uppercase;">
-            <label for="nombreB">Apellidos y Nombres Completos (Obligatorio)</label>
-          </div>
-        </div>
+      <div class="field">
+        <label for="fn">FECHA DE NACIMIENTO (FN) <span class="req">*</span></label>
+        <input type="date" id="fn" name="fn" required />
+      </div>
 
-        <div class="row">
-          <div class="input-field col s12 m4">
-            <i class="material-icons prefix">event</i>
-            <input id="fn" type="text" placeholder="DD/MM/YYYY" maxlength="10" required class="validate">
-            <label for="fn" class="active">Fecha de Nacimiento (Obligatorio)</label>
-          </div>
-          <div class="input-field col s12 m4">
-            <select id="sexo" required>
-              <option value="" disabled selected>Sexo</option>
-              <option value="M">Masculino</option>
-              <option value="F">Femenino</option>
-            </select>
-            <label>Sexo (Obligatorio)</label>
-          </div>
-          <div class="input-field col s12 m4">
-            <select id="estado_civil">
-              <option value="" disabled selected>Estado Civil</option>
-              <option value="SOLTERO">Soltero/a</option>
-              <option value="CONVIVIENTE">Conviviente</option>
-              <option value="CASADO">Casado/a</option>
-              <option value="VIUDO">Viudo/a</option>
-              <option value="DIVORCIADO">Divorciado/a</option>
-              <option value="FALLECIDO">Fallecido/a</option>
-            </select>
-            <label>Estado Civil (Opcional)</label>
-          </div>
-        </div>
+      <div class="field">
+        <label for="sexo">SEXO <span class="req">*</span></label>
+        <select id="sexo" name="sexo" required>
+          <option value="">Seleccionar...</option>
+          <option value="MASCULINO">MASCULINO</option>
+          <option value="FEMENINO">FEMENINO</option>
+        </select>
+      </div>
 
-        <div class="section-title">Ubicación y Contacto</div>
-        <div class="row">
-          <div class="input-field col s12 m8">
-            <i class="material-icons prefix">map</i>
-            <!-- CAMPO DE SECTOR MEJORADO CON INTERFAZ TIPO MODAL -->
-            <input id="sector" type="text" placeholder="Haga clic para seleccionar..." required class="validate" readonly onclick="abrirModalSector()">
-            <label for="sector" class="active">Sector (Obligatorio)</label>
-          </div>
-          <div class="input-field col s12 m4">
-            <input id="mz" type="text">
-            <label for="mz">Manzana (Opcional)</label>
-          </div>
-        </div>
+      <div class="field">
+        <label for="historia_clinica">HISTORIA CLÍNICA <span class="req">*</span></label>
+        <input type="text" id="historia_clinica" name="historia_clinica" required />
+      </div>
 
-        <div class="row">
-          <div class="input-field col s12 m6">
-            <i class="material-icons prefix">phone</i>
-            <input id="telefono" type="text" maxlength="9" pattern="[0-9]{9}" required class="validate">
-            <label for="telefono">Celular 1 (9 dígitos)</label>
-          </div>
-          <div class="input-field col s12 m6">
-            <i class="material-icons prefix">phone_android</i>
-            <input id="telefono2" type="text" maxlength="9" pattern="[0-9]{9}" class="validate">
-            <label for="telefono2">Celular 2 (Opcional - 9 dígitos)</label>
-          </div>
-        </div>
+      <div class="field">
+        <label for="ficha_familiar">FICHA FAMILIAR</label>
+        <input type="text" id="ficha_familiar" name="ficha_familiar" />
+      </div>
 
-        <div class="row">
-          <div class="input-field col s12">
-            <i class="material-icons prefix">place</i>
-            <input id="ref_direccion" type="text" required class="validate">
-            <label for="ref_direccion">Referencia de Dirección (Obligatorio)</label>
-          </div>
-        </div>
-
-        <div class="section-title">Historial</div>
-        <div class="row">
-          <div class="input-field col s12 m6">
-            <i class="material-icons prefix">folder</i>
-            <input id="hclinica" type="text" required class="validate">
-            <label for="hclinica">Historia Clínica (Obligatorio)</label>
-          </div>
-          <div class="input-field col s12 m6">
-            <i class="material-icons prefix">description</i>
-            <input id="ffamiliar" type="text" maxlength="7" class="validate">
-            <label for="ffamiliar">Ficha Familiar (Máx 7 números - Opcional)</label>
-          </div>
-        </div>
-
-        <input type="hidden" id="rowNum" value="">
-        <input type="hidden" id="georeferencia" value="">
-
-        <div class="center-align">
-          <button id="btnSubmit" class="btn waves-effect btn-save" type="submit">
-            <i class="material-icons right">cloud_upload</i> Guardar
-          </button>
-        </div>
-      </form>
+      <div class="field">
+        <label for="estado_civil">ESTADO CIVIL (Madre)</label>
+        <select id="estado_civil" name="estado_civil">
+          <option value="">Seleccionar...</option>
+          <option value="SOLTERA">SOLTERA</option>
+          <option value="CONVIVIENTE">CONVIVIENTE</option>
+          <option value="CASADA">CASADA</option>
+          <option value="DIVORCIADA">DIVORCIADA</option>
+          <option value="VIUDA">VIUDA</option>
+        </select>
+      </div>
     </div>
-  </div>
+
+    <!-- SECCIÓN 2: UBICACIÓN Y CONTACTO -->
+    <div class="section-title">2. Ubicación, Contacto y Seguimiento</div>
+    <div class="grid">
+      <div class="field">
+        <label for="telefono">TELÉFONO 1 <span class="req">*</span></label>
+        <input type="tel" id="telefono" name="telefono" maxlength="9" pattern="9[0-9]{8}" required placeholder="999999999" />
+      </div>
+
+      <div class="field">
+        <label for="telefono_2">TELÉFONO-2</label>
+        <input type="tel" id="telefono_2" name="telefono_2" maxlength="9" placeholder="Opcional" />
+      </div>
+
+      <div class="field">
+        <label for="sector">SECTOR <span class="req">*</span></label>
+        <input type="text" id="sector" name="sector" required />
+      </div>
+
+      <div class="field">
+        <label for="mz">MZ / LOTE</label>
+        <input type="text" id="mz" name="mz" />
+      </div>
+
+      <div class="field col-span-2">
+        <label for="referencia_direccion">REFERENCIA DE DIRECCIÓN <span class="req">*</span></label>
+        <input type="text" id="referencia_direccion" name="referencia_direccion" required placeholder="Ej. Frente al parque, casa de material noble..." />
+      </div>
+
+      <div class="field">
+        <label for="georeferencia">GEOREFERENCIA (Lat, Lng)</label>
+        <div class="geo-row">
+          <input type="text" id="georeferencia" name="georeferencia" placeholder="-9.295, -76.001" />
+          <button type="button" class="btn-geo" onclick="obtenerGPS()">📍 GPS</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="juntos">PROGRAMA JUNTOS</label>
+        <select id="juntos" name="juntos">
+          <option value="NO">NO</option>
+          <option value="SI">SI</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sectorista">SECTORISTA</label>
+        <input type="text" id="sectorista" name="sectorista" placeholder="Nombre del responsable de sector" />
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: DATOS CLÍNICOS Y TAMIZAJE -->
+    <div class="section-title">3. Datos Neonatales y del Tamizaje</div>
+    <div class="grid">
+      <div class="field">
+        <label for="edad_gestacional">EDAD GESTACIONAL (Semanas) <span class="req">*</span></label>
+        <input type="number" id="edad_gestacional" name="edad_gestacional" min="20" max="45" step="1" required placeholder="20 a 45" />
+        <span class="hint">Número entero del 20 al 45</span>
+        <span class="error-msg" id="errEg">Debe estar entre 20 y 45 semanas.</span>
+      </div>
+
+      <div class="field">
+        <label for="peso_nacer">PESO AL NACER (gramos) <span class="req">*</span></label>
+        <input type="number" id="peso_nacer" name="peso_nacer" min="300" max="6500" step="1" required placeholder="Ej. 3520" />
+        <span class="hint">En gramos (ej. 3520)</span>
+      </div>
+
+      <div class="field">
+        <label for="tipo_parto">TIPO DE PARTO <span class="req">*</span></label>
+        <select id="tipo_parto" name="tipo_parto" required>
+          <option value="">Seleccionar...</option>
+          <option value="Normal">Normal</option>
+          <option value="Cesarea">Cesarea</option>
+        </select>
+      </div>
+
+      <div class="field col-span-2">
+        <label for="condicion_clinica">CONDICIÓN CLÍNICA (Automática) <span class="req">*</span></label>
+        <input type="text" id="condicion_clinica" name="condicion_clinica" readonly required placeholder="Se calcula con Edad Gestacional y Peso" />
+        <span class="hint">Clasificación automática por semanas y alerta de Bajo Peso (&lt; 2500 g)</span>
+      </div>
+
+      <div class="field">
+        <label for="fecha_tamizaje">FECHA DE TAMIZAJE <span class="req">*</span></label>
+        <input type="date" id="fecha_tamizaje" name="fecha_tamizaje" required />
+        <span class="hint">No puede ser menor a la Fecha de Nacimiento</span>
+        <span class="error-msg" id="errFecha">La fecha de tamizaje no puede ser anterior al nacimiento.</span>
+      </div>
+
+      <div class="field">
+        <label for="eess_select">EESS DE TAMIZAJE <span class="req">*</span></label>
+        <select id="eess_select" required>
+          <option value="">Seleccionar...</option>
+          <option value="Hospital Tingo María">Hospital Tingo María</option>
+          <option value="C.S. Castillo Grande">C.S. Castillo Grande</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+
+      <div class="field" id="otroEessBox" style="display:none;">
+        <label for="eess_otro">ESPECIFIQUE OTRO EESS <span class="req">*</span></label>
+        <input type="text" id="eess_otro" placeholder="Nombre del establecimiento" />
+      </div>
+
+      <div class="field col-span-2">
+        <label for="observaciones">OBSERVACIONES</label>
+        <textarea id="observaciones" name="observaciones" rows="2" placeholder="Antecedentes, transfusiones, muestra repetida, etc."></textarea>
+      </div>
+    </div>
+
+    <div id="statusBox"></div>
+
+    <div class="actions">
+      <button type="reset" onclick="limpiarFormulario()">Limpiar</button>
+      <button type="submit" id="btnGuardar">Guardar en Google Sheets</button>
+    </div>
+  </form>
 </div>
 
-<!-- MODAL PARA SELECCIÓN DE SECTOR -->
-<div id="modalSector" class="modal">
-  <div class="modal-header-custom">
-    <span><i class="material-icons left" style="font-size:1.2rem; vertical-align:middle;">location_on</i> Seleccionar Sector Registrado</span>
-    <i class="material-icons modal-close">close</i>
-  </div>
-  <div class="search-box-container">
-    <input type="text" id="inputBuscarSector" class="search-input-field" placeholder="ESCRIBA PARA BUSCAR SECTOR..." onkeyup="filtrarSectores()">
-  </div>
-  <div class="sector-list" id="listaSectoresContenedor">
-    <!-- Lista generada dinámicamente mediante JS -->
-  </div>
-  <div class="modal-footer-custom">
-    <a href="#!" class="modal-close btn-flat grey lighten-2 waves-effect" style="border-radius: 8px;">Cancelar</a>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 <script>
-  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzV4-amqK-0j0KkL5D1ukGwVOMdwdzVdlUd7hnaQT3RlBDM-61tTo6oAaiXn7kYtD4xZA/exec";
-  const SCRIPT_ADMIN = "https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec";
+  // PEGA AQUÍ LA URL DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT:
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdXerxGAAM7C-Vq0C9rC80Zcqdxi2-H_hsh1ltkHpiBYUdbz9FZ9NqUxLK9x0DODgHg/exec";
 
-  let sectoresDisponibles = [];
-  let modalSectorInstance = null;
+  const fnInput = document.getElementById("fn");
+  const fechaTamInput = document.getElementById("fecha_tamizaje");
+  const egInput = document.getElementById("edad_gestacional");
+  const pesoInput = document.getElementById("peso_nacer");
+  const condicionInput = document.getElementById("condicion_clinica");
+  const eessSelect = document.getElementById("eess_select");
+  const otroEessBox = document.getElementById("otroEessBox");
+  const eessOtro = document.getElementById("eess_otro");
+  const statusBox = document.getElementById("statusBox");
 
-  document.addEventListener('DOMContentLoaded', function() {
-    M.AutoInit();
-
-    // Inicializar Modal de Sector
-    const modalElem = document.getElementById('modalSector');
-    modalSectorInstance = M.Modal.init(modalElem, { dismissible: true });
-
-    // Cargar sectores de forma dinámica desde ADMIN
-    cargarSectoresDesdeAdmin();
-
-    const fnInput = document.getElementById('fn');
-    fnInput.addEventListener('input', function(e) {
-      let v = e.target.value.replace(/\D/g, '').slice(0, 8);
-      if (v.length >= 5) v = `${v.slice(0,2)}/${v.slice(2,4)}/${v.slice(4)}`;
-      else if (v.length >= 3) v = `${v.slice(0,2)}/${v.slice(2)}`;
-      e.target.value = v;
-    });
-
-    // Validación solo números para Manzana y Ficha Familiar
-    ['mz', 'ffamiliar'].forEach(id => {
-      document.getElementById(id).addEventListener('input', function(e) {
-        this.value = this.value.replace(/[^0-9]/g, '');
-      });
-    });
-
-    // Validación solo números (máximo 9 dígitos) para Celular 1 y Celular 2
-    ['telefono', 'telefono2'].forEach(id => {
-      document.getElementById(id).addEventListener('input', function(e) {
-        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9);
-      });
-    });
+  // 1. Sincronizar fecha mínima de tamizaje con FN
+  fnInput.addEventListener("change", () => {
+    if (fnInput.value) {
+      fechaTamInput.min = fnInput.value;
+      if (fechaTamInput.value && fechaTamInput.value < fnInput.value) {
+        fechaTamInput.value = "";
+        document.getElementById("errFecha").style.display = "block";
+      } else {
+        document.getElementById("errFecha").style.display = "none";
+      }
+    }
   });
 
-  // FUNCIÓN PARA CARGAR SECTORES DESDE SCRIPT_ADMIN
-  async function cargarSectoresDesdeAdmin() {
-    try {
-      let response = await fetch(`${SCRIPT_ADMIN}?getSectores=true`);
-      let data = await response.json();
-
-      let listaObtenida = [];
-
-      if (data && Array.isArray(data.sectores) && data.sectores.length > 0) {
-        listaObtenida = data.sectores;
-      } else if (Array.isArray(data) && data.length > 0) {
-        listaObtenida = data;
-      } else {
-        response = await fetch(`${SCRIPT_ADMIN}?getColumnaAdmin=SECTORES`);
-        data = await response.json();
-        
-        if (data && (data.data || data.profesionales)) {
-          listaObtenida = data.data || data.profesionales;
-        } else {
-          response = await fetch(`${SCRIPT_ADMIN}?getColumnaAdmin=3`);
-          data = await response.json();
-          if (data && (data.data || data.profesionales)) {
-            listaObtenida = data.data || data.profesionales;
-          }
-        }
-      }
-
-      sectoresDisponibles = listaObtenida
-        .map(item => typeof item === 'object' ? (item.sector || item.SECTOR || Object.values(item)[0]) : item)
-        .filter(sec => sec && sec.toString().trim() !== "");
-
-      cargarSectores(sectoresDisponibles);
-    } catch (error) {
-      console.error("Error al cargar sectores desde SCRIPT_ADMIN:", error);
-      M.toast({html: '⚠️ No se pudo obtener la lista de sectores'});
+  fechaTamInput.addEventListener("change", () => {
+    if (fnInput.value && fechaTamInput.value < fnInput.value) {
+      document.getElementById("errFecha").style.display = "block";
+      fechaTamInput.setCustomValidity("Fecha menor a nacimiento");
+    } else {
+      document.getElementById("errFecha").style.display = "none";
+      fechaTamInput.setCustomValidity("");
     }
+  });
+
+  // 2. Cálculo automático de CONDICION CLINICA según tus reglas exactas
+  function calcularCondicionClinica() {
+    const eg = parseInt(egInput.value, 10);
+    const peso = parseFloat(pesoInput.value);
+    const errEg = document.getElementById("errEg");
+
+    if (!isNaN(eg) && (eg < 20 || eg > 45)) {
+      errEg.style.display = "block";
+    } else {
+      errEg.style.display = "none";
+    }
+
+    let clasificacion = [];
+
+    if (!isNaN(eg) && eg >= 20 && eg <= 45) {
+      if (eg < 28) {
+        clasificacion.push("Prematuro Extremo");
+      } else if (eg >= 28 && eg <= 32) {
+        clasificacion.push("Muy Prematuro");
+      } else if (eg >= 33 && eg <= 36) {
+        clasificacion.push("Prematuro moderado");
+      } else if (eg >= 37 && eg <= 41) {
+        clasificacion.push("A término");
+      } else if (eg >= 42) {
+        clasificacion.push("Postérmino");
+      }
+    }
+
+    if (!isNaN(peso) && peso > 0 && peso < 2500) {
+      clasificacion.push("Bajo Peso");
+    }
+
+    condicionInput.value = clasificacion.join(" / ");
   }
 
-  // FUNCIONES PARA EL MODAL DE SECTOR
-  function cargarSectores(lista) {
-    const contenedor = document.getElementById('listaSectoresContenedor');
-    contenedor.innerHTML = '';
-    
-    if (!lista || lista.length === 0) {
-      contenedor.innerHTML = '<div style="padding: 20px; text-align: center; color: #888;">No se encontraron resultados o cargando...</div>';
+  egInput.addEventListener("input", calcularCondicionClinica);
+  pesoInput.addEventListener("input", calcularCondicionClinica);
+
+  // 3. Mostrar campo de texto si elige "Otro" en EESS
+  eessSelect.addEventListener("change", () => {
+    if (eessSelect.value === "Otro") {
+      otroEessBox.style.display = "flex";
+      eessOtro.required = true;
+    } else {
+      otroEessBox.style.display = "none";
+      eessOtro.required = false;
+      eessOtro.value = "";
+    }
+  });
+
+  // 4. Obtener coordenadas GPS del navegador
+  function obtenerGPS() {
+    const geoInput = document.getElementById("georeferencia");
+    if (!navigator.geolocation) {
+      alert("Tu navegador no soporta geolocalización.");
       return;
     }
-
-    lista.forEach(sec => {
-      const item = document.createElement('div');
-      item.className = 'sector-item';
-      item.innerHTML = `<span>${sec}</span><i class="material-icons">chevron_right</i>`;
-      item.onclick = function() {
-        seleccionarSector(sec);
-      };
-      contenedor.appendChild(item);
-    });
+    geoInput.value = "Obteniendo ubicación...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        geoInput.value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+      },
+      () => {
+        geoInput.value = "";
+        alert("No se pudo obtener la ubicación. Activa el GPS.");
+      },
+      { enableHighAccuracy: true }
+    );
   }
 
-  function abrirModalSector() {
-    document.getElementById('inputBuscarSector').value = '';
-    cargarSectores(sectoresDisponibles);
-    modalSectorInstance.open();
+  // Formatear yyyy-mm-dd a dd/mm/aaaa para Google Sheets
+  function formatearFechaDMY(isoDate) {
+    if (!isoDate) return "";
+    const [yyyy, mm, dd] = isoDate.split("-");
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function limpiarFormulario() {
     setTimeout(() => {
-      document.getElementById('inputBuscarSector').focus();
-    }, 300);
+      condicionInput.value = "";
+      otroEessBox.style.display = "none";
+      document.getElementById("errEg").style.display = "none";
+      document.getElementById("errFecha").style.display = "none";
+      statusBox.style.display = "none";
+    }, 10);
   }
 
-  function filtrarSectores() {
-    const texto = document.getElementById('inputBuscarSector').value.toUpperCase();
-    const filtrados = sectoresDisponibles.filter(sec => String(sec).toUpperCase().includes(texto));
-    cargarSectores(filtrados);
-  }
-
-  function seleccionarSector(valor) {
-    document.getElementById('sector').value = valor;
-    M.updateTextFields();
-    modalSectorInstance.close();
-  }
-
-  async function buscarDNI() {
-    const dni = document.getElementById('dni').value;
-    if(dni.length < 8) return M.toast({html: '⚠️ DNI incompleto'});
-    
-    document.getElementById('loader').style.display = 'block';
-    try {
-      const response = await fetch(`${WEB_APP_URL}?action=buscar&dni=${dni}`);
-      const data = await response.json();
-      document.getElementById('loader').style.display = 'none';
-      
-      if(data && data.status === "ok") {
-        document.getElementById('rowNum').value = data.row || "";
-        document.getElementById('nombreB').value = data.nombreB || "";
-        document.getElementById('fn').value = data.fn || "";
-        document.getElementById('sexo').value = data.sexo || "";
-        document.getElementById('hclinica').value = data.hclinica || "";
-        document.getElementById('ffamiliar').value = data.ffamiliar || "";
-        document.getElementById('telefono').value = data.telefono || "";
-        document.getElementById('telefono2').value = data["TELEFONO-2"] || data["TELFONO-2"] || data.telefono2 || "";
-        document.getElementById('estado_civil').value = data.estado_civil || "";
-        document.getElementById('sector').value = data.sector || "";
-        document.getElementById('ref_direccion').value = data.ref_direccion || "";
-        document.getElementById('mz').value = data.mz || "";
-        document.getElementById('georeferencia').value = data.georeferencia || data.gps || data.GPS || "";
-        
-        M.updateTextFields();
-        
-        var elems = document.querySelectorAll('select');
-        M.FormSelect.init(elems);
-
-        M.toast({html: '✅ Datos encontrados. Verifique y actualice.'});
-      } else {
-        M.toast({html: 'ℹ️ Usuario Nuevo. Registre todos los datos.'});
-        
-        document.getElementById('rowNum').value = "";
-        const dniActual = document.getElementById('dni').value;
-        document.getElementById('pacienteForm').reset();
-        document.getElementById('dni').value = dniActual;
-        document.getElementById('georeferencia').value = "";
-        
-        M.updateTextFields();
-        var elems = document.querySelectorAll('select');
-        M.FormSelect.init(elems);
-      }
-    } catch (error) {
-      document.getElementById('loader').style.display = 'none';
-      M.toast({html: '❌ Error al conectar con el servidor'});
-      console.error(error);
-    }
-  }
-
-  document.getElementById('pacienteForm').addEventListener('submit', async function(e) {
+  // 5. Envío a Google Apps Script
+  document.getElementById("tamizajeForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    
-    const sectorInput = document.getElementById('sector').value.trim();
-    if (sectoresDisponibles.length > 0 && !sectoresDisponibles.includes(sectorInput)) {
-      M.toast({html: '❌ Por favor, seleccione un Sector válido de la lista.'});
-      abrirModalSector();
+    const form = e.target;
+
+    // Validación extra de reglas críticas
+    const eg = parseInt(egInput.value, 10);
+    if (isNaN(eg) || eg < 20 || eg > 45) {
+      alert("La Edad Gestacional debe estar entre 20 y 45 semanas.");
+      egInput.focus();
       return;
     }
 
-    const telVal = document.getElementById('telefono').value.trim();
-    const telRegex = /^\d{9}$/;
-    if (!telRegex.test(telVal)) {
-      M.toast({html: '❌ El Celular 1 debe tener exactamente 9 dígitos'});
-      document.getElementById('telefono').focus();
+    if (fnInput.value && fechaTamInput.value < fnInput.value) {
+      alert("La Fecha de Tamizaje no puede ser menor a la Fecha de Nacimiento.");
+      fechaTamInput.focus();
       return;
     }
 
-    const tel2Val = document.getElementById('telefono2').value.trim();
-    if (tel2Val && !telRegex.test(tel2Val)) {
-      M.toast({html: '❌ El Celular 2 debe tener exactamente 9 dígitos si se completa'});
-      document.getElementById('telefono2').focus();
+    if (!form.checkValidity()) {
+      form.reportValidity();
       return;
     }
 
-    if(!document.getElementById('sexo').value) {
-        return M.toast({html: '⚠️ Seleccione el Sexo (Obligatorio)'});
-    }
+    const eessFinal = eessSelect.value === "Otro"
+      ? `Otro: ${eessOtro.value.trim()}`
+      : eessSelect.value;
 
-    document.getElementById('loader').style.display = 'block';
-    document.getElementById('btnSubmit').disabled = true;
-
-    const data = {
-      row: document.getElementById('rowNum').value,
-      dni: document.getElementById('dni').value,
-      nombreB: document.getElementById('nombreB').value.toUpperCase(),
-      fn: document.getElementById('fn').value,
-      sexo: document.getElementById('sexo').value,
-      hclinica: document.getElementById('hclinica').value,
-      ffamiliar: document.getElementById('ffamiliar').value,
-      telefono: telVal,
-      telefono2: tel2Val,
-      "TELEFONO-2": tel2Val,
-      estado_civil: document.getElementById('estado_civil').value,
-      sector: sectorInput,
-      ref_direccion: document.getElementById('ref_direccion').value,
-      mz: document.getElementById('mz').value,
-      georeferencia: document.getElementById('georeferencia').value
+    const payload = {
+      dni: document.getElementById("dni").value.trim(),
+      apellidos_nombres: document.getElementById("apellidos_nombres").value.trim(),
+      fn: formatearFechaDMY(fnInput.value),
+      sexo: document.getElementById("sexo").value,
+      historia_clinica: document.getElementById("historia_clinica").value.trim(),
+      ficha_familiar: document.getElementById("ficha_familiar").value.trim(),
+      telefono: document.getElementById("telefono").value.trim(),
+      estado_civil: document.getElementById("estado_civil").value,
+      sector: document.getElementById("sector").value.trim(),
+      referencia_direccion: document.getElementById("referencia_direccion").value.trim(),
+      mz: document.getElementById("mz").value.trim(),
+      georeferencia: document.getElementById("georeferencia").value.trim(),
+      telefono_2: document.getElementById("telefono_2").value.trim(),
+      juntos: document.getElementById("juntos").value,
+      sectorista: document.getElementById("sectorista").value.trim(),
+      edad_gestacional: eg,
+      peso_nacer: parseFloat(pesoInput.value),
+      tipo_parto: document.getElementById("tipo_parto").value,
+      condicion_clinica: condicionInput.value,
+      fecha_tamizaje: formatearFechaDMY(fechaTamInput.value),
+      eess_tamizaje: eessFinal,
+      observaciones: document.getElementById("observaciones").value.trim()
     };
 
+    const btn = document.getElementById("btnGuardar");
+    btn.disabled = true;
+    btn.textContent = "Guardando...";
+    statusBox.style.display = "none";
+
     try {
-      await fetch(WEB_APP_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: JSON.stringify(data)
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors", // Necesario para evitar bloqueo CORS en GitHub Pages -> Apps Script
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
       });
 
-      const urlUpdateTel = `${WEB_APP_URL}?action=actualizarTel&dni=${data.dni}&telefono=${telVal}`;
-      fetch(urlUpdateTel, { mode: 'no-cors' });
-
-      if (tel2Val) {
-        const urlUpdateTel2 = `${WEB_APP_URL}?action=actualizarColumna&dni=${data.dni}&columna=TELEFONO-2&valor=${encodeURIComponent(tel2Val)}`;
-        fetch(urlUpdateTel2, { mode: 'no-cors' });
-      }
-
-      document.getElementById('loader').style.display = 'none';
-      document.getElementById('btnSubmit').disabled = false;
-      M.toast({html: '🚀 Guardado con éxito en el Censo'});
-      
-      this.reset();
-      document.getElementById('rowNum').value = "";
-      document.getElementById('georeferencia').value = "";
-      M.updateTextFields();
-      var elems = document.querySelectorAll('select');
-      M.FormSelect.init(elems);
-    } catch (error) {
-      document.getElementById('loader').style.display = 'none';
-      document.getElementById('btnSubmit').disabled = false;
-      M.toast({html: '❌ Fallo al guardar los datos'});
+      statusBox.className = "ok";
+      statusBox.textContent = "✅ Registro enviado correctamente a Google Sheets.";
+      form.reset();
+      limpiarFormulario();
+      statusBox.style.display = "block";
+    } catch (err) {
+      statusBox.className = "err";
+      statusBox.textContent = "❌ Error de conexión al guardar. Verifica tu internet o la URL del Script.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Guardar en Google Sheets";
     }
   });
 </script>
+
 </body>
 </html>
