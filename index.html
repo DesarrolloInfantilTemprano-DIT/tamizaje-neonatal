@@ -211,6 +211,8 @@
   </header>
 
   <form id="tamizajeForm" novalidate>
+    <input type="hidden" id="padron_row" value="" />
+
     <!-- SECCIÓN 1: IDENTIFICACIÓN -->
     <div class="section-title">1. Datos de Identificación y Filiación</div>
     <div class="grid">
@@ -421,6 +423,7 @@
 
   const dniInput = document.getElementById("dni");
   const fichaInput = document.getElementById("ficha_familiar");
+  const padronRowInput = document.getElementById("padron_row");
   const msgLookup = document.getElementById("msgLookup");
   const fnInput = document.getElementById("fn");
   const fechaTamInput = document.getElementById("fecha_tamizaje");
@@ -437,6 +440,24 @@
   const statusBox = document.getElementById("statusBox");
 
   let catalogoSectoristas = [];
+  let snapshotPadron = null; // Guarda los valores originales traídos desde WEB_APP_URL
+
+  const CAMPOS_PADRON = [
+    "apellidos_nombres",
+    "fn",
+    "sexo",
+    "historia_clinica",
+    "ficha_familiar",
+    "estado_civil",
+    "telefono",
+    "telefono_2",
+    "sector",
+    "mz",
+    "referencia_direccion",
+    "georeferencia",
+    "juntos",
+    "sectorista"
+  ];
 
   // Conserva texto exacto (incluidos ceros iniciales como "0712501")
   function conservarCeroInicial(valor) {
@@ -486,6 +507,21 @@
       }
     }
     return "";
+  }
+
+  function capturarEstadoActualPadron() {
+    const estado = {};
+    CAMPOS_PADRON.forEach((id) => {
+      const el = document.getElementById(id);
+      estado[id] = el ? conservarCeroInicial(el.value).toUpperCase() : "";
+    });
+    return estado;
+  }
+
+  function huboCambiosEnPadron() {
+    if (!snapshotPadron) return false;
+    const actual = capturarEstadoActualPadron();
+    return CAMPOS_PADRON.some((id) => (snapshotPadron[id] || "") !== (actual[id] || ""));
   }
 
   // Renderiza el menú desplegable moderno filtrando por texto ingresado
@@ -559,7 +595,6 @@
         if (typeof fila === "string") {
           agregarNombre(fila);
         } else if (Array.isArray(fila)) {
-          // Columna B corresponde al índice 1 en un arreglo [Col A, Col B, Col C...]
           if (fila.length > 1) agregarNombre(fila[1]);
           else if (fila.length === 1) agregarNombre(fila[0]);
         } else if (fila && typeof fila === "object") {
@@ -649,10 +684,12 @@
     }
   });
 
-  // Buscar datos de Identificación/Filiación y Ubicación/Contacto/Seguimiento desde WEB_APP_URL
+  // Buscar datos desde WEB_APP_URL y guardar snapshot para detectar modificaciones
   async function buscarDatosPorDni() {
     const dni = conservarCeroInicial(dniInput.value);
     dniInput.value = dni;
+    snapshotPadron = null;
+    padronRowInput.value = "";
 
     if (!dni) {
       msgLookup.textContent = "Ingresa un DNI o CNV para buscar.";
@@ -683,7 +720,10 @@
         return;
       }
 
-      const apNom = pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "APELLIDOS Y NOMBRES DEL NIÑO", "NOMBRE COMPLETO"]);
+      const rowRef = pickField(registro, ["ROW", "FILA", "_FILA", "ROWNUM"]);
+      if (rowRef) padronRowInput.value = rowRef;
+
+      const apNom = pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "APELLIDOS Y NOMBRES DEL NIÑO", "NOMBRE COMPLETO", "NOMBREB"]);
       if (apNom) document.getElementById("apellidos_nombres").value = apNom;
 
       const fnRaw = pickField(registro, ["FN", "FECHA DE NACIMIENTO", "FECHA_NACIMIENTO", "FECHA NACIMIENTO"]);
@@ -700,10 +740,10 @@
         document.getElementById("sexo").value = "FEMENINO";
       }
 
-      const hc = pickField(registro, ["HISTORIA CLINICA", "HISTORIA_CLINICA", "HC", "N° HC"]);
+      const hc = pickField(registro, ["HISTORIA CLINICA", "HISTORIA_CLINICA", "HCLINICA", "HC", "N° HC"]);
       if (hc) document.getElementById("historia_clinica").value = hc;
 
-      const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FF"]);
+      const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FFAMILIAR", "FF"]);
       if (ff) fichaInput.value = conservarCeroInicial(ff);
 
       const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL", "ESTADO CIVIL (MADRE)"]).toUpperCase();
@@ -725,10 +765,10 @@
       const mz = pickField(registro, ["MZ", "MZ / LOTE", "MANZANA"]);
       if (mz) document.getElementById("mz").value = mz;
 
-      const refDir = pickField(registro, ["REFERENCIA DE DIRECCION", "REFERENCIA_DIRECCION", "DIRECCION", "DIRECCIÓN"]);
+      const refDir = pickField(registro, ["REFERENCIA DE DIRECCION", "REFERENCIA_DIRECCION", "REF_DIRECCION", "DIRECCION", "DIRECCIÓN"]);
       if (refDir) document.getElementById("referencia_direccion").value = refDir;
 
-      const geo = pickField(registro, ["GEOREFERENCIA", "GEO", "COORDENADAS"]);
+      const geo = pickField(registro, ["GEOREFERENCIA", "GEO", "COORDENADAS", "GPS"]);
       if (geo) document.getElementById("georeferencia").value = geo;
 
       const juntosRaw = pickField(registro, ["JUNTOS", "PROGRAMA JUNTOS", "PROGRAMA_JUNTOS"]).toUpperCase();
@@ -746,7 +786,8 @@
         abrirDropdownSectoristas();
       }
 
-      msgLookup.textContent = "✅ Datos cargados desde el padrón.";
+      snapshotPadron = capturarEstadoActualPadron();
+      msgLookup.textContent = "✅ Datos cargados desde el padrón (se sincronizarán si los modificas).";
     } catch (err) {
       msgLookup.textContent = "No se pudo consultar automáticamente; completa los campos manualmente.";
     }
@@ -870,6 +911,8 @@
   }
 
   function limpiarFormulario() {
+    snapshotPadron = null;
+    padronRowInput.value = "";
     setTimeout(() => {
       condicionInput.value = "";
       otroEessBox.style.display = "none";
@@ -881,7 +924,64 @@
     }, 10);
   }
 
-  // 5. Envío a Google Apps Script (tamizajeneo)
+  // Envía modificaciones detectadas de los datos del padrón hacia WEB_APP_URL
+  async function sincronizarModificacionesPadron(payloadBase) {
+    if (!huboCambiosEnPadron()) return false;
+
+    const dniVal = conservarCeroInicial(dniInput.value);
+    const telVal = document.getElementById("telefono").value.trim();
+    const tel2Val = document.getElementById("telefono_2").value.trim();
+    const rowVal = padronRowInput.value.trim();
+
+    const payloadPadron = {
+      action: "update",
+      row: rowVal,
+      dni: dniVal,
+      nombreB: payloadBase.apellidos_nombres.toUpperCase(),
+      apellidos_nombres: payloadBase.apellidos_nombres,
+      fn: payloadBase.fn,
+      sexo: payloadBase.sexo,
+      hclinica: payloadBase.historia_clinica,
+      historia_clinica: payloadBase.historia_clinica,
+      ffamiliar: payloadBase.ficha_familiar,
+      ficha_familiar: payloadBase.ficha_familiar,
+      telefono: telVal,
+      telefono2: tel2Val,
+      "TELEFONO-2": tel2Val,
+      estado_civil: payloadBase.estado_civil,
+      sector: payloadBase.sector,
+      ref_direccion: payloadBase.referencia_direccion,
+      referencia_direccion: payloadBase.referencia_direccion,
+      mz: payloadBase.mz,
+      georeferencia: payloadBase.georeferencia,
+      juntos: payloadBase.juntos,
+      sectorista: payloadBase.sectorista
+    };
+
+    await fetch(WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payloadPadron)
+    });
+
+    if (telVal) {
+      fetch(`${WEB_APP_URL}?action=actualizarTel&dni=${encodeURIComponent(dniVal)}&telefono=${encodeURIComponent(telVal)}`, {
+        mode: "no-cors"
+      }).catch(() => {});
+    }
+
+    if (tel2Val) {
+      fetch(
+        `${WEB_APP_URL}?action=actualizarColumna&dni=${encodeURIComponent(dniVal)}&columna=${encodeURIComponent("TELEFONO-2")}&valor=${encodeURIComponent(tel2Val)}`,
+        { mode: "no-cors" }
+      ).catch(() => {});
+    }
+
+    return true;
+  }
+
+  // 5. Envío a Google Apps Script (tamizajeneo) + sincronización con WEB_APP_URL si hubo cambios
   document.getElementById("tamizajeForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -946,8 +1046,13 @@
         body: JSON.stringify(payload)
       });
 
+      const actualizadoEnPadron = await sincronizarModificacionesPadron(payload);
+
       statusBox.className = "ok";
-      statusBox.textContent = "✅ Registro enviado correctamente a Google Sheets.";
+      statusBox.textContent = actualizadoEnPadron
+        ? "✅ Registro guardado y cambios sincronizados en la hoja de origen (WEB_APP_URL)."
+        : "✅ Registro enviado correctamente a Google Sheets.";
+
       form.reset();
       limpiarFormulario();
       statusBox.style.display = "block";
@@ -966,3 +1071,4 @@
 
 </body>
 </html>
+```[cite: 8, 9]
