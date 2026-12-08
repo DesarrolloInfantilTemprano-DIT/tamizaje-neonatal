@@ -3,162 +3,417 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Registro de Tamizaje Neonatal</title>
+  <title>Sistema de Tamizaje Neonatal</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
+      --primary-light: #14b8a6;
       --primary-soft: #f0fdfa;
-      --bg: #f1f5f9;
+      --accent: #0284c7;
+      --warm: #f59e0b;
+      --bg: #eef6f7;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
       --border: #cbd5e1;
       --danger: #dc2626;
       --success: #16a34a;
+      --whatsapp: #16a34a;
+      --whatsapp-dark: #15803d;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-    .container {
-      max-width: 960px;
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(20, 184, 166, 0.14), transparent 36%),
+        radial-gradient(circle at top right, rgba(2, 132, 199, 0.12), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding: 18px 24px;
+      }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
       margin: 0 auto;
       background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.08);
       overflow: hidden;
+      border: 1px solid #e2e8f0;
     }
 
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    /* Encabezado infantil neonatal moderno */
+    header.top-header {
+      background: linear-gradient(120deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
       color: #fff;
-      padding: 20px 28px;
-    }
-    header h1 { margin: 0; font-size: 1.4rem; }
-    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
-
-    form { padding: 24px 28px; }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--primary);
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 6px;
-      margin: 22px 0 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .section-title:first-of-type { margin-top: 0; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-    .col-span-2 { grid-column: span 2; }
-    @media (max-width: 600px) { .col-span-2 { grid-column: span 1; } }
-
-    .field { display: flex; flex-direction: column; position: relative; }
-    label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #334155;
-    }
-    label .req { color: var(--danger); }
-
-    input, select, textarea {
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.92rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      background: #fff;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
-    }
-    input[readonly] {
-      background: #f8fafc;
-      font-weight: 600;
-      color: #0f172a;
-    }
-
-    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
-    .lookup-msg { font-size: 0.76rem; color: var(--primary); margin-top: 3px; min-height: 16px; }
-    .error-msg { font-size: 0.78rem; color: var(--danger); margin-top: 3px; display: none; }
-
-    .input-group { display: flex; gap: 6px; }
-    .input-group input { flex: 1; min-width: 0; }
-    .btn-secondary {
-      background: #e2e8f0;
-      border: none;
-      border-radius: 7px;
-      padding: 0 12px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #334155;
-      white-space: nowrap;
-      transition: background 0.15s, transform 0.1s;
-    }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .btn-secondary:active { transform: scale(0.98); }
-
-    /* Selector moderno desplegable para Sectoristas y Sectores */
-    .modern-picker { position: relative; }
-    .modern-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-      z-index: 60;
-      max-height: 240px;
-      overflow-y: auto;
-      padding: 6px;
-    }
-    .modern-dropdown.open { display: block; }
-    .modern-item {
-      padding: 8px 12px;
-      border-radius: 7px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: #1e293b;
-      cursor: pointer;
+      padding: 20px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      transition: background 0.15s, color 0.15s;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    .modern-item:hover,
-    .modern-item.active {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      font-weight: 600;
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
-    .modern-badge {
-      font-size: 0.7rem;
-      background: #e2e8f0;
-      color: #475569;
-      padding: 2px 7px;
-      border-radius: 999px;
+
+    .logo-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
-    .modern-empty {
-      padding: 10px 12px;
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: clamp(0.84rem, 1.3vw, 0.96rem);
+      opacity: 0.94;
+    }
+
+    .header-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Navegación de pestañas */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #475569;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 24px 26px 30px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .tab-panel,
+      form {
+        padding: 16px;
+      }
+      header.top-header {
+        padding: 16px;
+      }
+      .nav-tabs {
+        padding: 10px 12px;
+      }
+    }
+
+    /* Banner de modo edición */
+    .edit-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .edit-mode-banner.show {
+      display: flex;
+    }
+
+    /* Alerta cuando el DNI ya existe en tamizados */
+    .existing-alert {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      color: #7c2d12;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .existing-alert.show {
+      display: block;
+    }
+
+    .existing-alert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-edit-record {
+      background: #ea580c;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
       font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-edit-record:hover {
+      background: #c2410c;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 7px;
+      margin: 24px 0 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title:first-of-type {
+      margin-top: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    @media (min-width: 1100px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .col-span-2 {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 720px) {
+      .col-span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    label .req {
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.93rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .hint {
+      font-size: 0.75rem;
       color: var(--muted);
-      text-align: center;
+      margin-top: 4px;
+    }
+
+    .lookup-msg {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 5px;
+      min-height: 18px;
+    }
+
+    .error-msg {
+      font-size: 0.78rem;
+      color: var(--danger);
+      margin-top: 4px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-group input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 9px;
+      padding: 0 13px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+      min-height: 40px;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.18s ease;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-dark);
     }
 
     .actions {
@@ -168,278 +423,822 @@
       justify-content: flex-end;
       flex-wrap: wrap;
     }
+
     button[type="submit"] {
       background: var(--primary);
       color: #fff;
       border: none;
       padding: 12px 26px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
     }
-    button[type="submit"]:hover { background: var(--primary-dark); }
-    button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    button[type="submit"]:hover {
+      background: var(--primary-dark);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
 
     button[type="reset"] {
       background: #e2e8f0;
       color: #334155;
       border: none;
       padding: 12px 20px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
     #statusBox {
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
       font-weight: 600;
       display: none;
     }
-    #statusBox.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    #statusBox.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    #statusBox.ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    #statusBox.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Tarjeta de aviso WhatsApp */
+    .whatsapp-prompt {
+      display: none;
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+      color: #14532d;
+    }
+
+    .whatsapp-prompt.show {
+      display: block;
+    }
+
+    .whatsapp-prompt-header {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .whatsapp-preview {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #1e293b;
+      white-space: pre-line;
+      margin: 10px 0 12px;
+    }
+
+    .whatsapp-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Modal elegante estilo selector para Sector y Sectorista */
+    .picker-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .picker-modal-backdrop.open {
+      display: flex;
+    }
+
+    .picker-modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.32);
+      overflow: hidden;
+      animation: modalPop 0.16s ease-out;
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .picker-modal-header {
+      background: linear-gradient(90deg, #3730a3 0%, #4338ca 100%);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .picker-modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .picker-modal-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .picker-modal-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .picker-modal-body {
+      padding: 16px 20px 10px;
+    }
+
+    .picker-search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .picker-search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #4f46e5;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .picker-list {
+      max-height: 310px;
+      overflow-y: auto;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .picker-row-item {
+      padding: 13px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1e293b;
+      transition: background 0.14s ease;
+    }
+
+    .picker-row-item:hover,
+    .picker-row-item.active {
+      background: #eef2ff;
+      color: #312e81;
+    }
+
+    .picker-chevron {
+      color: #64748b;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .picker-empty-box {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .picker-modal-footer {
+      padding: 12px 20px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-cancel-modal {
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .btn-cancel-modal:hover {
+      background: #cbd5e1;
+    }
+
+    /* Secciones secundarias: Exportar, Mapa y Estadísticas */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.data-table th {
+      background: #0f766e;
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    table.data-table tr:hover td {
+      background: #f0fdfa;
+    }
+
+    #mapaTamizados {
+      width: 100%;
+      height: 460px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      z-index: 1;
+    }
+
+    .stats-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(135deg, #f0fdfa, #ffffff);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0f766e;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .stat-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-box h3 {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      color: #0f766e;
+    }
+
+    .bar-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #0284c7);
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>Registro de Tamizaje Neonatal</h1>
-    <p>Formulario conectado a Google Sheets • Validación automática de criterios clínicos</p>
+<div class="app-shell">
+  <header class="top-header">
+    <div class="brand-box">
+      <div class="logo-badge" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="21" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="2"/>
+          <path d="M18 15C18 11.6863 20.6863 9 24 9C27.3137 9 30 11.6863 30 15C30 18.3137 27.3137 21 24 21C20.6863 21 18 18.3137 18 15Z" fill="#ffffff"/>
+          <path d="M15 26.5C15 23.4624 17.4624 21 20.5 21H27.5C30.5376 21 33 23.4624 33 26.5V30.5C33 34.6421 29.6421 38 25.5 38H22.5C18.3579 38 15 34.6421 15 30.5V26.5Z" fill="#ffffff" fill-opacity="0.9"/>
+          <path d="M24 25V33M20 29H28" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Tamizaje Neonatal • Cuidado Infantil</h1>
+        <p>Registro oportuno, seguimiento por sector, georeferenciación y notificación a mamás</p>
+      </div>
+    </div>
+
+    <div class="header-pills">
+      <span class="header-pill">👶 Recién Nacidos</span>
+      <span class="header-pill">🩺 Control Tamizaje</span>
+      <span class="header-pill">📍 Georeferencia</span>
+    </div>
   </header>
 
-  <form id="tamizajeForm" novalidate>
-    <input type="hidden" id="padron_row" value="" />
+  <nav class="nav-tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="panel-registro" onclick="cambiarPestana('panel-registro')">
+      📝 Registro de Tamizaje
+    </button>
+    <button type="button" class="tab-btn" data-tab="panel-exportar" onclick="cambiarPestana('panel-exportar')">
+      📊 Buscar y Exportar Excel
+    </button>
+    <button type="button" class="tab-btn" data-tab="panel-mapa" onclick="cambiarPestana('panel-mapa')">
+      🗺️ Mapa de Ubicación
+    </button>
+    <button type="button" class="tab-btn" data-tab="panel-estadisticas" onclick="cambiarPestana('panel-estadisticas')">
+      📈 Estadísticas
+    </button>
+  </nav>
 
-    <!-- SECCIÓN 1: IDENTIFICACIÓN -->
-    <div class="section-title">1. Datos de Identificación y Filiación</div>
-    <div class="grid">
-      <div class="field">
-        <label for="dni">DNI / CNV <span class="req">*</span></label>
-        <div class="input-group">
+  <!-- PESTAÑA 1: FORMULARIO PRINCIPAL -->
+  <section id="panel-registro" class="tab-panel active">
+    <div id="editModeBanner" class="edit-mode-banner">
+      <span id="editModeText">✏️ Modo edición activado: estás actualizando un registro existente de tamizados.</span>
+      <button type="button" class="btn-secondary" onclick="cancelarModoEdicion()">Cancelar edición</button>
+    </div>
+
+    <form id="tamizajeForm" novalidate>
+      <input type="hidden" id="padron_row" value="" />
+      <input type="hidden" id="edit_mode" value="false" />
+      <input type="hidden" id="edit_row" value="" />
+      <input type="hidden" id="edit_target_dni" value="" />
+
+      <!-- SECCIÓN 1: IDENTIFICACIÓN -->
+      <div class="section-title">1. Datos de Identificación y Filiación</div>
+      <div class="grid">
+        <div class="field col-span-2">
+          <label for="dni">DNI / CNV <span class="req">*</span></label>
+          <div class="input-group">
+            <input
+              type="text"
+              id="dni"
+              name="dni"
+              maxlength="12"
+              pattern="[0-9]{6,12}"
+              inputmode="numeric"
+              required
+              placeholder="Ej. 04123456 o 78451236"
+            />
+            <button type="button" class="btn-secondary" id="btnBuscarDni" onclick="buscarDatosPorDni()">🔍 Buscar</button>
+          </div>
+          <span class="hint">Permite ceros al inicio (ej. 04123456) o código CNV</span>
+          <span class="lookup-msg" id="msgLookup"></span>
+
+          <div id="existingAlertBox" class="existing-alert">
+            <div class="existing-alert-top">
+              <strong id="existingAlertTitle">⚠️ Este niño ya existe en la lista de niños tamizados.</strong>
+              <button type="button" class="btn-edit-record" id="btnActivarEdicion">✏️ Editar registro</button>
+            </div>
+            <div id="existingAlertDetail" style="margin-top: 6px;"></div>
+          </div>
+        </div>
+
+        <div class="field col-span-2">
+          <label for="apellidos_nombres">APELLIDOS Y NOMBRES <span class="req">*</span></label>
+          <input type="text" id="apellidos_nombres" name="apellidos_nombres" required placeholder="APELLIDO PATERNO MATERNO, NOMBRES" />
+        </div>
+
+        <div class="field">
+          <label for="fn">FECHA DE NACIMIENTO (FN) <span class="req">*</span></label>
+          <input type="date" id="fn" name="fn" required />
+        </div>
+
+        <div class="field">
+          <label for="sexo">SEXO <span class="req">*</span></label>
+          <select id="sexo" name="sexo" required>
+            <option value="">Seleccionar...</option>
+            <option value="MASCULINO">MASCULINO</option>
+            <option value="FEMENINO">FEMENINO</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="historia_clinica">HISTORIA CLÍNICA <span class="req">*</span></label>
+          <input type="text" id="historia_clinica" name="historia_clinica" required />
+        </div>
+
+        <div class="field">
+          <label for="ficha_familiar">FICHA FAMILIAR</label>
           <input
             type="text"
-            id="dni"
-            name="dni"
-            maxlength="12"
-            pattern="[0-9]{6,12}"
+            id="ficha_familiar"
+            name="ficha_familiar"
+            maxlength="20"
             inputmode="numeric"
-            required
-            placeholder="Ej. 04123456 o 78451236"
+            placeholder="Ej. 0712501"
           />
-          <button type="button" class="btn-secondary" id="btnBuscarDni" onclick="buscarDatosPorDni()">🔍 Buscar</button>
+          <span class="hint">Conserva ceros al inicio (ej. 0712501)</span>
         </div>
-        <span class="hint">Permite ceros al inicio (ej. 04123456) o código CNV</span>
-        <span class="lookup-msg" id="msgLookup"></span>
-      </div>
 
-      <div class="field col-span-2">
-        <label for="apellidos_nombres">APELLIDOS Y NOMBRES <span class="req">*</span></label>
-        <input type="text" id="apellidos_nombres" name="apellidos_nombres" required placeholder="APELLIDO PATERNO MATERNO, NOMBRES" />
-      </div>
-
-      <div class="field">
-        <label for="fn">FECHA DE NACIMIENTO (FN) <span class="req">*</span></label>
-        <input type="date" id="fn" name="fn" required />
-      </div>
-
-      <div class="field">
-        <label for="sexo">SEXO <span class="req">*</span></label>
-        <select id="sexo" name="sexo" required>
-          <option value="">Seleccionar...</option>
-          <option value="MASCULINO">MASCULINO</option>
-          <option value="FEMENINO">FEMENINO</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="historia_clinica">HISTORIA CLÍNICA <span class="req">*</span></label>
-        <input type="text" id="historia_clinica" name="historia_clinica" required />
-      </div>
-
-      <div class="field">
-        <label for="ficha_familiar">FICHA FAMILIAR</label>
-        <input
-          type="text"
-          id="ficha_familiar"
-          name="ficha_familiar"
-          maxlength="20"
-          inputmode="numeric"
-          placeholder="Ej. 0712501"
-        />
-        <span class="hint">Conserva ceros al inicio (ej. 0712501)</span>
-      </div>
-
-      <div class="field">
-        <label for="estado_civil">ESTADO CIVIL (Madre)</label>
-        <select id="estado_civil" name="estado_civil">
-          <option value="">Seleccionar...</option>
-          <option value="SOLTERA">SOLTERA</option>
-          <option value="CONVIVIENTE">CONVIVIENTE</option>
-          <option value="CASADA">CASADA</option>
-          <option value="DIVORCIADA">DIVORCIADA</option>
-          <option value="VIUDA">VIUDA</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- SECCIÓN 2: UBICACIÓN Y CONTACTO -->
-    <div class="section-title">2. Ubicación, Contacto y Seguimiento</div>
-    <div class="grid">
-      <div class="field">
-        <label for="telefono">TELÉFONO 1 <span class="req">*</span></label>
-        <input type="tel" id="telefono" name="telefono" maxlength="9" pattern="9[0-9]{8}" required placeholder="999999999" />
-      </div>
-
-      <div class="field">
-        <label for="telefono_2">TELÉFONO-2</label>
-        <input type="tel" id="telefono_2" name="telefono_2" maxlength="9" placeholder="Opcional" />
-      </div>
-
-      <div class="field col-span-2 modern-picker" id="sectorPicker">
-        <label for="sector">SECTOR (Hoja ADMIN • Columna D) <span class="req">*</span></label>
-        <div class="input-group">
-          <input
-            type="text"
-            id="sector"
-            name="sector"
-            autocomplete="off"
-            required
-            placeholder="Haz clic para elegir o buscar sector..."
-          />
-          <button type="button" class="btn-secondary" id="btnCargarSectores" onclick="cargarSectores(true)">
-            🔄 Cargar sectores
-          </button>
-        </div>
-        <div class="modern-dropdown" id="sectorDropdown" role="listbox"></div>
-        <span class="hint" id="msgSector">Lista dinámica desde ADMIN (Columna D)</span>
-      </div>
-
-      <div class="field">
-        <label for="mz">MZ / LOTE</label>
-        <input type="text" id="mz" name="mz" />
-      </div>
-
-      <div class="field col-span-2">
-        <label for="referencia_direccion">REFERENCIA DE DIRECCIÓN <span class="req">*</span></label>
-        <input type="text" id="referencia_direccion" name="referencia_direccion" required placeholder="Ej. Frente al parque, casa de material noble..." />
-      </div>
-
-      <div class="field">
-        <label for="georeferencia">GEOREFERENCIA (Lat, Lng)</label>
-        <div class="input-group">
-          <input type="text" id="georeferencia" name="georeferencia" placeholder="-9.295, -76.001" />
-          <button type="button" class="btn-secondary" onclick="obtenerGPS()">📍 GPS</button>
+        <div class="field">
+          <label for="estado_civil">ESTADO CIVIL (Madre)</label>
+          <select id="estado_civil" name="estado_civil">
+            <option value="">Seleccionar...</option>
+            <option value="SOLTERA">SOLTERA</option>
+            <option value="CONVIVIENTE">CONVIVIENTE</option>
+            <option value="CASADA">CASADA</option>
+            <option value="DIVORCIADA">DIVORCIADA</option>
+            <option value="VIUDA">VIUDA</option>
+          </select>
         </div>
       </div>
 
-      <div class="field">
-        <label for="juntos">PROGRAMA JUNTOS</label>
-        <select id="juntos" name="juntos">
-          <option value="NO">NO</option>
-          <option value="SI">SI</option>
-        </select>
-      </div>
-
-      <div class="field col-span-2 modern-picker" id="sectoristaPicker">
-        <label for="sectorista">SECTORISTA (Hoja ADMIN • Columna B)</label>
-        <div class="input-group">
-          <input
-            type="text"
-            id="sectorista"
-            name="sectorista"
-            autocomplete="off"
-            placeholder="Haz clic para elegir o buscar sectorista..."
-          />
-          <button type="button" class="btn-secondary" id="btnCargarSectoristas" onclick="cargarSectoristas(true)">
-            🔄 Cargar lista
-          </button>
+      <!-- SECCIÓN 2: UBICACIÓN Y CONTACTO -->
+      <div class="section-title">2. Ubicación, Contacto y Seguimiento</div>
+      <div class="grid">
+        <div class="field">
+          <label for="telefono">TELÉFONO 1 (Mamá) <span class="req">*</span></label>
+          <input type="tel" id="telefono" name="telefono" maxlength="12" required placeholder="999999999" />
         </div>
-        <div class="modern-dropdown" id="sectoristaDropdown" role="listbox"></div>
-        <span class="hint" id="msgSectorista">Lista dinámica desde ADMIN (Columna B)</span>
+
+        <div class="field">
+          <label for="telefono_2">TELÉFONO-2</label>
+          <input type="tel" id="telefono_2" name="telefono_2" maxlength="12" placeholder="Opcional" />
+        </div>
+
+        <div class="field col-span-2" id="sectorPicker">
+          <label for="sector">SECTOR <span class="req">*</span></label>
+          <div class="input-group">
+            <input
+              type="text"
+              id="sector"
+              name="sector"
+              autocomplete="off"
+              required
+              placeholder="Haz clic para elegir o buscar sector..."
+            />
+            <button type="button" class="btn-secondary" id="btnCargarSectores" onclick="abrirModalSelector('sector', true)">
+              🔎 Buscar sector
+            </button>
+          </div>
+          <span class="hint" id="msgSector">Listado de sectores disponible</span>
+        </div>
+
+        <div class="field">
+          <label for="mz">MZ / LOTE</label>
+          <input type="text" id="mz" name="mz" />
+        </div>
+
+        <div class="field col-span-2">
+          <label for="referencia_direccion">REFERENCIA DE DIRECCIÓN <span class="req">*</span></label>
+          <input type="text" id="referencia_direccion" name="referencia_direccion" required placeholder="Ej. Frente al parque, casa de material noble..." />
+        </div>
+
+        <div class="field">
+          <label for="georeferencia">GEOREFERENCIA (Lat, Lng)</label>
+          <div class="input-group">
+            <input type="text" id="georeferencia" name="georeferencia" placeholder="-9.295, -76.001" />
+            <button type="button" class="btn-secondary" onclick="obtenerGPS()">📍 GPS</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="juntos">PROGRAMA JUNTOS</label>
+          <select id="juntos" name="juntos">
+            <option value="NO">NO</option>
+            <option value="SI">SI</option>
+          </select>
+        </div>
+
+        <div class="field col-span-2" id="sectoristaPicker">
+          <label for="sectorista">SECTORISTA</label>
+          <div class="input-group">
+            <input
+              type="text"
+              id="sectorista"
+              name="sectorista"
+              autocomplete="off"
+              placeholder="Haz clic para elegir o buscar sectorista..."
+            />
+            <button type="button" class="btn-secondary" id="btnCargarSectoristas" onclick="abrirModalSelector('sectorista', true)">
+              🔎 Buscar sectorista
+            </button>
+          </div>
+          <span class="hint" id="msgSectorista">Listado de sectoristas disponible</span>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 3: DATOS CLÍNICOS Y TAMIZAJE -->
+      <div class="section-title">3. Datos Neonatales y del Tamizaje</div>
+      <div class="grid">
+        <div class="field">
+          <label for="edad_gestacional">EDAD GESTACIONAL (Semanas) <span class="req">*</span></label>
+          <input type="number" id="edad_gestacional" name="edad_gestacional" min="20" max="45" step="1" required placeholder="20 a 45" />
+          <span class="hint">Número entero del 20 al 45</span>
+          <span class="error-msg" id="errEg">Debe estar entre 20 y 45 semanas.</span>
+        </div>
+
+        <div class="field">
+          <label for="peso_nacer">PESO AL NACER (gramos) <span class="req">*</span></label>
+          <input type="number" id="peso_nacer" name="peso_nacer" min="300" max="6500" step="1" required placeholder="Ej. 3520" />
+          <span class="hint">En gramos (ej. 3520)</span>
+        </div>
+
+        <div class="field">
+          <label for="tipo_parto">TIPO DE PARTO <span class="req">*</span></label>
+          <select id="tipo_parto" name="tipo_parto" required>
+            <option value="">Seleccionar...</option>
+            <option value="Normal">Normal</option>
+            <option value="Cesarea">Cesarea</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="condicion_clinica">CONDICIÓN CLÍNICA (Automática) <span class="req">*</span></label>
+          <input type="text" id="condicion_clinica" name="condicion_clinica" readonly required placeholder="Se calcula con EG y Peso" />
+          <span class="hint">Clasificación automática y alerta &lt; 2500 g</span>
+        </div>
+
+        <div class="field">
+          <label for="fecha_tamizaje">FECHA DE TAMIZAJE <span class="req">*</span></label>
+          <input type="date" id="fecha_tamizaje" name="fecha_tamizaje" required />
+          <span class="hint">No puede ser menor a la Fecha de Nacimiento</span>
+          <span class="error-msg" id="errFecha">La fecha de tamizaje no puede ser anterior al nacimiento.</span>
+        </div>
+
+        <div class="field">
+          <label for="eess_select">EESS DE TAMIZAJE <span class="req">*</span></label>
+          <select id="eess_select" required>
+            <option value="">Seleccionar...</option>
+            <option value="Hospital Tingo María">Hospital Tingo María</option>
+            <option value="C.S. Castillo Grande">C.S. Castillo Grande</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+
+        <div class="field" id="otroEessBox" style="display:none;">
+          <label for="eess_otro">ESPECIFIQUE OTRO EESS <span class="req">*</span></label>
+          <input type="text" id="eess_otro" placeholder="Nombre del establecimiento" />
+        </div>
+
+        <div class="field col-span-2">
+          <label for="observaciones">OBSERVACIONES</label>
+          <textarea id="observaciones" name="observaciones" rows="2" placeholder="Antecedentes, transfusiones, muestra repetida, etc."></textarea>
+        </div>
+      </div>
+
+      <div id="statusBox"></div>
+
+      <div id="whatsappPromptBox" class="whatsapp-prompt">
+        <div class="whatsapp-prompt-header">
+          💬 ¿Desea enviar mensaje de WhatsApp a la mamá?
+        </div>
+        <div id="whatsappResumen" style="font-size: 0.86rem;"></div>
+        <div id="whatsappPreviewText" class="whatsapp-preview"></div>
+        <div class="whatsapp-actions">
+          <a id="btnEnviarWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+            📲 Enviar por WhatsApp
+          </a>
+          <button type="button" class="btn-secondary" onclick="ocultarPromptWhatsapp()">Cerrar aviso</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="reset" onclick="limpiarFormulario()">Limpiar</button>
+        <button type="submit" id="btnGuardar">Guardar en Google Sheets</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- PESTAÑA 2: BUSCAR Y EXPORTAR EXCEL -->
+  <section id="panel-exportar" class="tab-panel">
+    <div class="section-title">Consulta de Tamizados y Exportación a Excel</div>
+
+    <div class="filter-bar">
+      <div class="field">
+        <label for="filtroFechaTamizaje">FECHA DE TAMIZAJE</label>
+        <input type="date" id="filtroFechaTamizaje" />
+      </div>
+
+      <div class="field">
+        <label for="filtroDniExport">BUSCAR POR DNI / CNV</label>
+        <input type="text" id="filtroDniExport" inputmode="numeric" placeholder="Ej. 04123456" />
+      </div>
+
+      <div class="field">
+        <label for="filtroNombreExport">APELLIDOS Y NOMBRES</label>
+        <input type="text" id="filtroNombreExport" placeholder="Buscar por nombre o apellido..." />
+      </div>
+
+      <div class="input-group">
+        <button type="button" class="btn-secondary" onclick="aplicarFiltrosTamizados()">🔍 Filtrar</button>
+        <button type="button" class="btn-secondary" onclick="limpiarFiltrosTamizados()">↺ Todo</button>
+        <button type="button" class="btn-primary" onclick="exportarExcelFiltrado()">📥 Exportar Excel</button>
       </div>
     </div>
 
-    <!-- SECCIÓN 3: DATOS CLÍNICOS Y TAMIZAJE -->
-    <div class="section-title">3. Datos Neonatales y del Tamizaje</div>
-    <div class="grid">
-      <div class="field">
-        <label for="edad_gestacional">EDAD GESTACIONAL (Semanas) <span class="req">*</span></label>
-        <input type="number" id="edad_gestacional" name="edad_gestacional" min="20" max="45" step="1" required placeholder="20 a 45" />
-        <span class="hint">Número entero del 20 al 45</span>
-        <span class="error-msg" id="errEg">Debe estar entre 20 y 45 semanas.</span>
-      </div>
+    <div id="msgExport" class="lookup-msg" style="margin-bottom: 10px;"></div>
 
-      <div class="field">
-        <label for="peso_nacer">PESO AL NACER (gramos) <span class="req">*</span></label>
-        <input type="number" id="peso_nacer" name="peso_nacer" min="300" max="6500" step="1" required placeholder="Ej. 3520" />
-        <span class="hint">En gramos (ej. 3520)</span>
-      </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>APELLIDOS Y NOMBRES</th>
+            <th>F. TAMIZAJE</th>
+            <th>SECTOR</th>
+            <th>CONDICIÓN CLÍNICA</th>
+            <th>TELÉFONO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyTamizados">
+          <tr>
+            <td colspan="7" style="text-align:center; padding:20px; color:#64748b;">
+              Haz clic en "Filtrar" o cambia a esta pestaña para cargar los registros.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <div class="field">
-        <label for="tipo_parto">TIPO DE PARTO <span class="req">*</span></label>
-        <select id="tipo_parto" name="tipo_parto" required>
-          <option value="">Seleccionar...</option>
-          <option value="Normal">Normal</option>
-          <option value="Cesarea">Cesarea</option>
-        </select>
-      </div>
+  <!-- PESTAÑA 3: MAPA DE GEOREFERENCIA -->
+  <section id="panel-mapa" class="tab-panel">
+    <div class="section-title">Mapa de Ubicación de Niños Tamizados</div>
+    <p class="hint" style="margin-bottom: 12px;">
+      Se muestran los registros que tienen coordenadas válidas en <strong>GEOREFERENCIA</strong> (ejemplo: <code>-9.295, -76.001</code>).
+    </p>
+    <div id="msgMapa" class="lookup-msg" style="margin-bottom: 10px;"></div>
+    <div id="mapaTamizados"></div>
+  </section>
 
-      <div class="field col-span-2">
-        <label for="condicion_clinica">CONDICIÓN CLÍNICA (Automática) <span class="req">*</span></label>
-        <input type="text" id="condicion_clinica" name="condicion_clinica" readonly required placeholder="Se calcula con Edad Gestacional y Peso" />
-        <span class="hint">Clasificación automática por semanas y alerta de Bajo Peso (&lt; 2500 g)</span>
-      </div>
+  <!-- PESTAÑA 4: ESTADÍSTICAS -->
+  <section id="panel-estadisticas" class="tab-panel">
+    <div class="section-title">Estadísticas por Fechas de Tamizaje y Sectores</div>
 
-      <div class="field">
-        <label for="fecha_tamizaje">FECHA DE TAMIZAJE <span class="req">*</span></label>
-        <input type="date" id="fecha_tamizaje" name="fecha_tamizaje" required />
-        <span class="hint">No puede ser menor a la Fecha de Nacimiento</span>
-        <span class="error-msg" id="errFecha">La fecha de tamizaje no puede ser anterior al nacimiento.</span>
+    <div class="stats-kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tamizados</div>
+        <div class="kpi-value" id="kpiTotalTamizados">0</div>
       </div>
-
-      <div class="field">
-        <label for="eess_select">EESS DE TAMIZAJE <span class="req">*</span></label>
-        <select id="eess_select" required>
-          <option value="">Seleccionar...</option>
-          <option value="Hospital Tingo María">Hospital Tingo María</option>
-          <option value="C.S. Castillo Grande">C.S. Castillo Grande</option>
-          <option value="Otro">Otro</option>
-        </select>
+      <div class="kpi-card">
+        <div class="kpi-label">Fechas Registradas</div>
+        <div class="kpi-value" id="kpiTotalFechas">0</div>
       </div>
-
-      <div class="field" id="otroEessBox" style="display:none;">
-        <label for="eess_otro">ESPECIFIQUE OTRO EESS <span class="req">*</span></label>
-        <input type="text" id="eess_otro" placeholder="Nombre del establecimiento" />
+      <div class="kpi-card">
+        <div class="kpi-label">Sectores Atendidos</div>
+        <div class="kpi-value" id="kpiTotalSectores">0</div>
       </div>
-
-      <div class="field col-span-2">
-        <label for="observaciones">OBSERVACIONES</label>
-        <textarea id="observaciones" name="observaciones" rows="2" placeholder="Antecedentes, transfusiones, muestra repetida, etc."></textarea>
+      <div class="kpi-card">
+        <div class="kpi-label">Bajo Peso (&lt; 2500 g)</div>
+        <div class="kpi-value" id="kpiBajoPeso">0</div>
       </div>
     </div>
 
-    <div id="statusBox"></div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <h3>📅 Tamizajes por Fecha</h3>
+        <div id="statsPorFecha">Sin datos cargados aún.</div>
+      </div>
 
-    <div class="actions">
-      <button type="reset" onclick="limpiarFormulario()">Limpiar</button>
-      <button type="submit" id="btnGuardar">Guardar en Google Sheets</button>
+      <div class="stat-box">
+        <h3>🏘️ Tamizajes por Sector</h3>
+        <div id="statsPorSector">Sin datos cargados aún.</div>
+      </div>
     </div>
-  </form>
+  </section>
 </div>
 
+<!-- MODAL ELEGANTE PARA SELECCIONAR SECTOR O SECTORISTA -->
+<div id="pickerModalBackdrop" class="picker-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitleText">
+  <div class="picker-modal-card">
+    <div class="picker-modal-header">
+      <div class="picker-modal-title">
+        <span id="pickerModalIcon">📍</span>
+        <span id="pickerModalTitleText">Seleccionar Sector Registrado</span>
+      </div>
+      <button type="button" class="picker-modal-close" onclick="cerrarModalSelector()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="picker-modal-body">
+      <div class="picker-search-wrap">
+        <input
+          type="text"
+          id="pickerModalSearch"
+          class="picker-search-input"
+          placeholder="ESCRIBA PARA BUSCAR..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="pickerModalList" class="picker-list"></div>
+    </div>
+
+    <div class="picker-modal-footer">
+      <button type="button" class="btn-cancel-modal" onclick="cerrarModalSelector()">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
   const tamizajeneo = "https://script.google.com/macros/s/AKfycbxsNiQQY2zIfyG1eCpaRvt4QCdBjP4dr4eTM27c2Pmk2aT7VBNSbFeI_te0BP-lja1dVg/exec";
   const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzV4-amqK-0j0KkL5D1ukGwVOMdwdzVdlUd7hnaQT3RlBDM-61tTo6oAaiXn7kYtD4xZA/exec";
   const SCRIPT_ADMIN = "https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec";
+  const URL_RESULTADOS_INMP = "http://tamizaje.inmp.gob.pe/";
 
   const dniInput = document.getElementById("dni");
   const fichaInput = document.getElementById("ficha_familiar");
   const padronRowInput = document.getElementById("padron_row");
+  const editModeInput = document.getElementById("edit_mode");
+  const editRowInput = document.getElementById("edit_row");
+  const editTargetDniInput = document.getElementById("edit_target_dni");
+  const editModeBanner = document.getElementById("editModeBanner");
+  const editModeText = document.getElementById("editModeText");
+  const existingAlertBox = document.getElementById("existingAlertBox");
+  const existingAlertTitle = document.getElementById("existingAlertTitle");
+  const existingAlertDetail = document.getElementById("existingAlertDetail");
+  const btnActivarEdicion = document.getElementById("btnActivarEdicion");
+
   const msgLookup = document.getElementById("msgLookup");
   const fnInput = document.getElementById("fn");
   const fechaTamInput = document.getElementById("fecha_tamizaje");
@@ -451,19 +1250,30 @@
   const eessOtro = document.getElementById("eess_otro");
 
   const sectorInput = document.getElementById("sector");
-  const sectorDropdown = document.getElementById("sectorDropdown");
-  const sectorPicker = document.getElementById("sectorPicker");
   const msgSector = document.getElementById("msgSector");
-
   const sectoristaInput = document.getElementById("sectorista");
-  const sectoristaDropdown = document.getElementById("sectoristaDropdown");
-  const sectoristaPicker = document.getElementById("sectoristaPicker");
   const msgSectorista = document.getElementById("msgSectorista");
   const statusBox = document.getElementById("statusBox");
+
+  const whatsappPromptBox = document.getElementById("whatsappPromptBox");
+  const whatsappResumen = document.getElementById("whatsappResumen");
+  const whatsappPreviewText = document.getElementById("whatsappPreviewText");
+  const btnEnviarWhatsappLink = document.getElementById("btnEnviarWhatsappLink");
+
+  const pickerModalBackdrop = document.getElementById("pickerModalBackdrop");
+  const pickerModalIcon = document.getElementById("pickerModalIcon");
+  const pickerModalTitleText = document.getElementById("pickerModalTitleText");
+  const pickerModalSearch = document.getElementById("pickerModalSearch");
+  const pickerModalList = document.getElementById("pickerModalList");
 
   let catalogoSectoristas = [];
   let catalogoSectores = [];
   let snapshotPadron = null;
+  let registrosTamizadosCache = [];
+  let ultimoRegistroExistente = null;
+  let tipoModalActual = null;
+  let mapaLeaflet = null;
+  let capaMarcadores = null;
 
   const CAMPOS_PADRON = [
     "apellidos_nombres",
@@ -481,6 +1291,23 @@
     "juntos",
     "sectorista"
   ];
+
+  function cambiarPestana(tabId) {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".tab-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === tabId);
+    });
+
+    if (tabId === "panel-exportar" || tabId === "panel-mapa" || tabId === "panel-estadisticas") {
+      cargarRegistrosTamizados(true).then(() => {
+        if (tabId === "panel-exportar") aplicarFiltrosTamizados();
+        if (tabId === "panel-mapa") renderizarMapaTamizados();
+        if (tabId === "panel-estadisticas") renderizarEstadisticas();
+      });
+    }
+  }
 
   function conservarCeroInicial(valor) {
     if (valor === undefined || valor === null) return "";
@@ -507,6 +1334,16 @@
       return d.toISOString().slice(0, 10);
     }
     return "";
+  }
+
+  function formatearFechaDMY(isoDate) {
+    if (!isoDate) return "";
+    const normalizada = normalizarFechaISO(isoDate);
+    if (normalizada && /^\d{4}-\d{2}-\d{2}$/.test(normalizada)) {
+      const [yyyy, mm, dd] = normalizada.split("-");
+      return `${dd}/${mm}/${yyyy}`;
+    }
+    return String(isoDate).trim();
   }
 
   function pickField(obj, keys) {
@@ -545,136 +1382,103 @@
     return CAMPOS_PADRON.some((id) => (snapshotPadron[id] || "") !== (actual[id] || ""));
   }
 
-  // Limpia todos los campos del formulario al consultar otro DNI sin guardar, preservando el DNI buscado
-  function limpiarCamposParaNuevaConsulta(dniPreservado = "") {
-    const form = document.getElementById("tamizajeForm");
-    if (!form) return;
+  /* Modal elegante para Sector y Sectorista */
+  function abrirModalSelector(tipo, forzarRecarga = false) {
+    tipoModalActual = tipo;
+    const esSector = tipo === "sector";
+    pickerModalIcon.textContent = esSector ? "📍" : "🩺";
+    pickerModalTitleText.textContent = esSector
+      ? "Seleccionar Sector Registrado"
+      : "Seleccionar Sectorista";
 
-    snapshotPadron = null;
-    padronRowInput.value = "";
+    const inputDestino = esSector ? sectorInput : sectoristaInput;
+    pickerModalSearch.value = inputDestino.value.trim();
+    pickerModalBackdrop.classList.add("open");
+    setTimeout(() => pickerModalSearch.focus(), 40);
 
-    Array.from(form.elements).forEach((el) => {
-      if (!el.name && !el.id) return;
-      if (el.id === "dni" || el.id === "padron_row") return;
-
-      if (el.tagName === "SELECT") {
-        if (el.id === "juntos") {
-          el.value = "NO";
-        } else {
-          el.selectedIndex = 0;
-        }
-      } else if (el.type === "checkbox" || el.type === "radio") {
-        el.checked = false;
-      } else {
-        el.value = "";
-      }
-    });
-
-    otroEessBox.style.display = "none";
-    eessOtro.required = false;
-    document.getElementById("errEg").style.display = "none";
-    document.getElementById("errFecha").style.display = "none";
-    statusBox.style.display = "none";
-    pickerSectoristas.cerrar();
-    pickerSectores.cerrar();
-
-    dniInput.value = dniPreservado;
+    const catalogoActual = esSector ? catalogoSectores : catalogoSectoristas;
+    if (forzarRecarga || catalogoActual.length === 0) {
+      pickerModalList.innerHTML = `<div class="picker-empty-box">Cargando opciones...</div>`;
+      const promesa = esSector ? cargarSectores(false) : cargarSectoristas(false);
+      promesa.then(() => renderizarListaModal());
+    } else {
+      renderizarListaModal();
+    }
   }
 
-  // Selector moderno genérico para listados dinámicos desde ADMIN
-  function configurarPickerModerno({
-    inputEl,
-    dropdownEl,
-    getCatalogo,
-    getEmptyText,
-    badgeText
-  }) {
-    const render = (filtro = "") => {
-      const catalogo = getCatalogo();
-      const q = filtro.trim().toLowerCase();
-      const filtrados = q
-        ? catalogo.filter((item) => item.toLowerCase().includes(q))
-        : catalogo;
+  function cerrarModalSelector() {
+    pickerModalBackdrop.classList.remove("open");
+    tipoModalActual = null;
+  }
 
-      dropdownEl.innerHTML = "";
+  function renderizarListaModal() {
+    if (!tipoModalActual) return;
+    const esSector = tipoModalActual === "sector";
+    const catalogo = esSector ? catalogoSectores : catalogoSectoristas;
+    const inputDestino = esSector ? sectorInput : sectoristaInput;
+    const q = pickerModalSearch.value.trim().toLowerCase();
 
-      if (!filtrados.length) {
-        const empty = document.createElement("div");
-        empty.className = "modern-empty";
-        empty.textContent = getEmptyText(filtro.trim());
-        dropdownEl.appendChild(empty);
-        return;
-      }
+    const filtrados = q
+      ? catalogo.filter((item) => item.toLowerCase().includes(q))
+      : catalogo;
 
-      filtrados.forEach((nombre) => {
-        const item = document.createElement("div");
-        item.className = "modern-item" + (inputEl.value.trim().toUpperCase() === nombre.toUpperCase() ? " active" : "");
-        item.setAttribute("role", "option");
+    pickerModalList.innerHTML = "";
 
-        const spanNombre = document.createElement("span");
-        spanNombre.textContent = nombre;
+    if (!filtrados.length) {
+      const empty = document.createElement("div");
+      empty.className = "picker-empty-box";
+      empty.innerHTML = q
+        ? `No se encontraron coincidencias para "<strong>${escaparTexto(q.toUpperCase())}</strong>".`
+        : "No hay elementos disponibles en el listado.";
+      pickerModalList.appendChild(empty);
+      return;
+    }
 
-        const spanTag = document.createElement("span");
-        spanTag.className = "modern-badge";
-        spanTag.textContent = badgeText;
+    filtrados.forEach((nombre) => {
+      const fila = document.createElement("div");
+      const esActivo = inputDestino.value.trim().toUpperCase() === nombre.toUpperCase();
+      fila.className = "picker-row-item" + (esActivo ? " active" : "");
 
-        item.appendChild(spanNombre);
-        item.appendChild(spanTag);
+      const texto = document.createElement("span");
+      texto.textContent = nombre;
 
-        item.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          inputEl.value = nombre;
-          dropdownEl.classList.remove("open");
-        });
+      const chevron = document.createElement("span");
+      chevron.className = "picker-chevron";
+      chevron.textContent = "›";
 
-        dropdownEl.appendChild(item);
+      fila.appendChild(texto);
+      fila.appendChild(chevron);
+
+      fila.addEventListener("click", () => {
+        inputDestino.value = nombre;
+        cerrarModalSelector();
       });
-    };
 
-    const abrir = () => {
-      render(inputEl.value);
-      dropdownEl.classList.add("open");
-    };
-
-    const cerrar = () => {
-      dropdownEl.classList.remove("open");
-    };
-
-    inputEl.addEventListener("focus", abrir);
-    inputEl.addEventListener("input", () => {
-      render(inputEl.value);
-      dropdownEl.classList.add("open");
+      pickerModalList.appendChild(fila);
     });
-
-    return { render, abrir, cerrar };
   }
 
-  const pickerSectoristas = configurarPickerModerno({
-    inputEl: sectoristaInput,
-    dropdownEl: sectoristaDropdown,
-    getCatalogo: () => catalogoSectoristas,
-    getEmptyText: (q) => q
-      ? `No hay coincidencias. Se usará "${q.toUpperCase()}".`
-      : "Sin sectoristas cargados. Pulsa 'Cargar lista'.",
-    badgeText: "ADMIN • B"
+  pickerModalSearch.addEventListener("input", renderizarListaModal);
+  pickerModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === pickerModalBackdrop) cerrarModalSelector();
   });
 
-  const pickerSectores = configurarPickerModerno({
-    inputEl: sectorInput,
-    dropdownEl: sectorDropdown,
-    getCatalogo: () => catalogoSectores,
-    getEmptyText: (q) => q
-      ? `No hay coincidencias. Se usará "${q.toUpperCase()}".`
-      : "Sin sectores cargados. Pulsa 'Cargar sectores'.",
-    badgeText: "ADMIN • D"
+  sectorInput.addEventListener("focus", () => {
+    if (!sectorInput.value.trim()) abrirModalSelector("sector", false);
   });
 
-  document.addEventListener("click", (e) => {
-    if (!sectoristaPicker.contains(e.target)) pickerSectoristas.cerrar();
-    if (!sectorPicker.contains(e.target)) pickerSectores.cerrar();
+  sectoristaInput.addEventListener("focus", () => {
+    if (!sectoristaInput.value.trim()) abrirModalSelector("sectorista", false);
   });
 
-  // Extrae valores de una columna específica (colIndex 0-based: 1 = Col B, 3 = Col D) en hoja ADMIN
+  function escaparTexto(val) {
+    return String(val === null || val === undefined ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function extraerValoresColumnaAdmin(raw, colIndex, excluirSet, keysObjeto) {
     const lista = [];
 
@@ -715,11 +1519,10 @@
     return lista;
   }
 
-  // Cargar sectoristas dinámicamente desde SCRIPT_ADMIN (hoja ADMIN, columna B)
   async function cargarSectoristas(abrirAlTerminar = false) {
     const btn = document.getElementById("btnCargarSectoristas");
     btn.disabled = true;
-    msgSectorista.textContent = "Cargando sectoristas desde ADMIN (Columna B)...";
+    msgSectorista.textContent = "Cargando sectoristas...";
 
     try {
       const urlsIntento = [
@@ -747,26 +1550,21 @@
       }
 
       catalogoSectoristas = extraidos;
-      pickerSectoristas.render(sectoristaInput.value);
-
-      if (catalogoSectoristas.length > 0) {
-        msgSectorista.textContent = `✅ ${catalogoSectoristas.length} sectoristas cargados desde ADMIN (Columna B).`;
-        if (abrirAlTerminar) pickerSectoristas.abrir();
-      } else {
-        msgSectorista.textContent = "Escribe el sectorista manualmente o verifica la respuesta de SCRIPT_ADMIN.";
-      }
+      msgSectorista.textContent = catalogoSectoristas.length > 0
+        ? `${catalogoSectoristas.length} sectoristas disponibles`
+        : "Escribe o busca el sectorista";
+      if (abrirAlTerminar) renderizarListaModal();
     } catch (err) {
-      msgSectorista.textContent = "Escribe o selecciona el sectorista.";
+      msgSectorista.textContent = "Escribe o busca el sectorista";
     } finally {
       btn.disabled = false;
     }
   }
 
-  // Cargar sectores dinámicamente desde SCRIPT_ADMIN (hoja ADMIN, columna D)
   async function cargarSectores(abrirAlTerminar = false) {
     const btn = document.getElementById("btnCargarSectores");
     btn.disabled = true;
-    msgSector.textContent = "Cargando sectores desde ADMIN (Columna D)...";
+    msgSector.textContent = "Cargando sectores...";
 
     try {
       const urlsIntento = [
@@ -795,22 +1593,223 @@
       }
 
       catalogoSectores = extraidos;
-      pickerSectores.render(sectorInput.value);
-
-      if (catalogoSectores.length > 0) {
-        msgSector.textContent = `✅ ${catalogoSectores.length} sectores cargados desde ADMIN (Columna D).`;
-        if (abrirAlTerminar) pickerSectores.abrir();
-      } else {
-        msgSector.textContent = "Escribe o selecciona el sector manualmente.";
-      }
+      msgSector.textContent = catalogoSectores.length > 0
+        ? `${catalogoSectores.length} sectores disponibles`
+        : "Escribe o busca el sector";
+      if (abrirAlTerminar) renderizarListaModal();
     } catch (err) {
-      msgSector.textContent = "Escribe o selecciona el sector.";
+      msgSector.textContent = "Escribe o busca el sector";
     } finally {
       btn.disabled = false;
     }
   }
 
-  // Buscar datos desde WEB_APP_URL y guardar snapshot para detectar modificaciones
+  function limpiarCamposParaNuevaConsulta(dniPreservado = "") {
+    const form = document.getElementById("tamizajeForm");
+    if (!form) return;
+
+    snapshotPadron = null;
+    padronRowInput.value = "";
+    ultimoRegistroExistente = null;
+    ocultarAlertaExistente();
+    cancelarModoEdicion(false);
+
+    Array.from(form.elements).forEach((el) => {
+      if (!el.name && !el.id) return;
+      if (el.id === "dni" || el.id === "padron_row" || el.id === "edit_mode" || el.id === "edit_row" || el.id === "edit_target_dni") {
+        return;
+      }
+
+      if (el.tagName === "SELECT") {
+        if (el.id === "juntos") {
+          el.value = "NO";
+        } else {
+          el.selectedIndex = 0;
+        }
+      } else if (el.type === "checkbox" || el.type === "radio") {
+        el.checked = false;
+      } else {
+        el.value = "";
+      }
+    });
+
+    otroEessBox.style.display = "none";
+    eessOtro.required = false;
+    document.getElementById("errEg").style.display = "none";
+    document.getElementById("errFecha").style.display = "none";
+    statusBox.style.display = "none";
+    dniInput.value = dniPreservado;
+  }
+
+  function ocultarAlertaExistente() {
+    existingAlertBox.classList.remove("show");
+  }
+
+  function cancelarModoEdicion(limpiarBanner = true) {
+    editModeInput.value = "false";
+    editRowInput.value = "";
+    editTargetDniInput.value = "";
+    document.getElementById("btnGuardar").textContent = "Guardar en Google Sheets";
+    if (limpiarBanner) {
+      editModeBanner.classList.remove("show");
+    }
+  }
+
+  function rellenarFormularioDesdeObjeto(registro, esModoEdicion = false) {
+    const apNom = pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "NOMBRE COMPLETO", "NOMBREB"]);
+    if (apNom) document.getElementById("apellidos_nombres").value = apNom;
+
+    const fnIso = normalizarFechaISO(pickField(registro, ["FN", "FECHA DE NACIMIENTO", "FECHA_NACIMIENTO"]));
+    if (fnIso) {
+      fnInput.value = fnIso;
+      fnInput.dispatchEvent(new Event("change"));
+    }
+
+    const sexoRaw = pickField(registro, ["SEXO", "GENERO"]).toUpperCase();
+    if (sexoRaw === "M" || sexoRaw.startsWith("MASC")) {
+      document.getElementById("sexo").value = "MASCULINO";
+    } else if (sexoRaw === "F" || sexoRaw.startsWith("FEM")) {
+      document.getElementById("sexo").value = "FEMENINO";
+    }
+
+    const hc = pickField(registro, ["HISTORIA CLINICA", "HISTORIA_CLINICA", "HCLINICA", "HC"]);
+    if (hc) document.getElementById("historia_clinica").value = hc;
+
+    const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FFAMILIAR", "FF"]);
+    if (ff) fichaInput.value = conservarCeroInicial(ff);
+
+    const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL"]).toUpperCase();
+    if (ecRaw) {
+      const ecSelect = document.getElementById("estado_civil");
+      const matchEc = Array.from(ecSelect.options).find((o) => o.value === ecRaw || ecRaw.includes(o.value));
+      if (matchEc) ecSelect.value = matchEc.value;
+    }
+
+    const tel1 = pickField(registro, ["TELEFONO", "TELEFONO 1", "CELULAR"]);
+    if (tel1) document.getElementById("telefono").value = tel1;
+
+    const tel2 = pickField(registro, ["TELEFONO-2", "TELEFONO 2", "TELEFONO2"]);
+    if (tel2) document.getElementById("telefono_2").value = tel2;
+
+    const sector = pickField(registro, ["SECTOR"]);
+    if (sector) sectorInput.value = conservarCeroInicial(sector);
+
+    const mz = pickField(registro, ["MZ", "MZ / LOTE"]);
+    if (mz) document.getElementById("mz").value = mz;
+
+    const refDir = pickField(registro, ["REFERENCIA DE DIRECCION", "REFERENCIA_DIRECCION", "DIRECCION"]);
+    if (refDir) document.getElementById("referencia_direccion").value = refDir;
+
+    const geo = pickField(registro, ["GEOREFERENCIA", "GEO", "COORDENADAS"]);
+    if (geo) document.getElementById("georeferencia").value = geo;
+
+    const juntosRaw = pickField(registro, ["JUNTOS", "PROGRAMA JUNTOS"]).toUpperCase();
+    if (juntosRaw === "SI" || juntosRaw === "SÍ" || juntosRaw === "1" || juntosRaw === "TRUE") {
+      document.getElementById("juntos").value = "SI";
+    } else if (juntosRaw === "NO" || juntosRaw === "0" || juntosRaw === "FALSE") {
+      document.getElementById("juntos").value = "NO";
+    }
+
+    const sectorista = pickField(registro, ["SECTORISTA"]);
+    if (sectorista) sectoristaInput.value = conservarCeroInicial(sectorista);
+
+    const eg = pickField(registro, ["EDAD GESTACIONAL", "EDAD_GESTACIONAL"]);
+    if (eg !== "") egInput.value = eg;
+
+    const peso = pickField(registro, ["PESO AL NACER", "PESO_NACER", "PESO"]);
+    if (peso !== "") pesoInput.value = peso;
+
+    const tipoParto = pickField(registro, ["TIPO DE PARTO", "TIPO_PARTO"]);
+    if (tipoParto) document.getElementById("tipo_parto").value = tipoParto;
+
+    calcularCondicionClinica();
+
+    const fechaTamIso = normalizarFechaISO(pickField(registro, ["FECHA DE TAMIZAJE", "FECHA_TAMIZAJE"]));
+    if (fechaTamIso) fechaTamInput.value = fechaTamIso;
+
+    const eessVal = pickField(registro, ["EESS DE TAMIZAJE", "EESS_TAMIZAJE"]);
+    if (eessVal) {
+      const opciones = Array.from(eessSelect.options).map((o) => o.value);
+      if (opciones.includes(eessVal)) {
+        eessSelect.value = eessVal;
+        otroEessBox.style.display = "none";
+        eessOtro.required = false;
+      } else if (eessVal.toLowerCase().startsWith("otro")) {
+        eessSelect.value = "Otro";
+        otroEessBox.style.display = "flex";
+        eessOtro.required = true;
+        eessOtro.value = eessVal.replace(/^otro\s*:?\s*/i, "");
+      } else {
+        eessSelect.value = "Otro";
+        otroEessBox.style.display = "flex";
+        eessOtro.required = true;
+        eessOtro.value = eessVal;
+      }
+    }
+
+    const obs = pickField(registro, ["OBSERVACIONES", "OBERVACIONES"]);
+    if (obs) document.getElementById("observaciones").value = obs;
+
+    if (esModoEdicion) {
+      const filaNum = pickField(registro, ["_FILA", "FILA", "ROW"]);
+      editModeInput.value = "true";
+      editRowInput.value = filaNum;
+      editTargetDniInput.value = conservarCeroInicial(dniInput.value);
+      editModeBanner.classList.add("show");
+      editModeText.textContent = `✏️ Editando registro existente de ${apNom || dniInput.value}${filaNum ? ` (Fila ${filaNum})` : ""}.`;
+      document.getElementById("btnGuardar").textContent = "Actualizar registro en Google Sheets";
+      evaluarPromptWhatsapp({
+        apellidos_nombres: apNom,
+        telefono: tel1,
+        fecha_tamizaje: formatearFechaDMY(fechaTamIso)
+      });
+    }
+  }
+
+  btnActivarEdicion.addEventListener("click", () => {
+    if (!ultimoRegistroExistente) return;
+    rellenarFormularioDesdeObjeto(ultimoRegistroExistente, true);
+    document.getElementById("apellidos_nombres").focus();
+  });
+
+  // Consulta si el DNI ya existe en la hoja de niños tamizados (tamizajeneo)
+  async function verificarSiYaEstaTamizado(dni) {
+    try {
+      const res = await fetch(`${tamizajeneo}?dni=${encodeURIComponent(dni)}`);
+      if (!res.ok) return null;
+      const raw = await res.json();
+
+      let encontrado = null;
+      if (raw && raw.found && raw.record) {
+        encontrado = raw.record;
+      } else if (Array.isArray(raw.records) && raw.records.length > 0) {
+        encontrado = raw.records[0];
+      } else if (Array.isArray(raw.data)) {
+        encontrado = raw.data.find((r) => conservarCeroInicial(pickField(r, ["DNI"])) === dni) || null;
+      }
+
+      if (encontrado) {
+        ultimoRegistroExistente = encontrado;
+        const nombre = pickField(encontrado, ["APELLIDOS Y NOMBRES"]) || "Sin nombre";
+        const fechaTam = formatearFechaDMY(pickField(encontrado, ["FECHA DE TAMIZAJE"])) || "Sin fecha";
+        const sectorReg = pickField(encontrado, ["SECTOR"]) || "Sin sector";
+        const condReg = pickField(encontrado, ["CONDICION CLINICA"]) || "Sin condición";
+
+        existingAlertTitle.textContent = `⚠️ El DNI ${dni} ya se encuentra en la lista de niños tamizados.`;
+        existingAlertDetail.innerHTML = `
+          <strong>Paciente:</strong> ${escaparTexto(nombre)} &nbsp;|&nbsp;
+          <strong>Fecha tamizaje:</strong> ${escaparTexto(fechaTam)} &nbsp;|&nbsp;
+          <strong>Sector:</strong> ${escaparTexto(sectorReg)} &nbsp;|&nbsp;
+          <strong>Condición:</strong> ${escaparTexto(condReg)}
+        `;
+        existingAlertBox.classList.add("show");
+        return encontrado;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  // Buscar datos desde WEB_APP_URL y revisar si ya existe en tamizados
   async function buscarDatosPorDni() {
     const dni = conservarCeroInicial(dniInput.value);
     limpiarCamposParaNuevaConsulta(dni);
@@ -820,7 +1819,9 @@
       return;
     }
 
-    msgLookup.textContent = "Buscando datos...";
+    msgLookup.textContent = "Consultando registro...";
+    await verificarSiYaEstaTamizado(dni);
+
     try {
       const res = await fetch(`${WEB_APP_URL}?dni=${encodeURIComponent(dni)}`);
       if (!res.ok) throw new Error("Error de red");
@@ -840,80 +1841,25 @@
       }
 
       if (!registro || !pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "NOMBRE", "DNI", "SEXO", "SECTOR"])) {
-        msgLookup.textContent = "No se encontraron datos previos; puedes llenarlos manualmente.";
+        if (!ultimoRegistroExistente) {
+          msgLookup.textContent = "No se encontraron datos previos; completa los campos manualmente.";
+        } else {
+          msgLookup.textContent = "Registro encontrado en tamizados. Puedes editarlo o registrar uno nuevo.";
+        }
         return;
       }
 
       const rowRef = pickField(registro, ["ROW", "FILA", "_FILA", "ROWNUM"]);
       if (rowRef) padronRowInput.value = rowRef;
 
-      const apNom = pickField(registro, ["APELLIDOS Y NOMBRES", "APELLIDOS_NOMBRES", "APELLIDOS Y NOMBRES DEL NIÑO", "NOMBRE COMPLETO", "NOMBREB"]);
-      if (apNom) document.getElementById("apellidos_nombres").value = apNom;
-
-      const fnRaw = pickField(registro, ["FN", "FECHA DE NACIMIENTO", "FECHA_NACIMIENTO", "FECHA NACIMIENTO"]);
-      const fnIso = normalizarFechaISO(fnRaw);
-      if (fnIso) {
-        fnInput.value = fnIso;
-        fnInput.dispatchEvent(new Event("change"));
-      }
-
-      const sexoRaw = pickField(registro, ["SEXO", "GENERO"]).toUpperCase();
-      if (sexoRaw === "M" || sexoRaw.startsWith("MASC")) {
-        document.getElementById("sexo").value = "MASCULINO";
-      } else if (sexoRaw === "F" || sexoRaw.startsWith("FEM")) {
-        document.getElementById("sexo").value = "FEMENINO";
-      }
-
-      const hc = pickField(registro, ["HISTORIA CLINICA", "HISTORIA_CLINICA", "HCLINICA", "HC", "N° HC"]);
-      if (hc) document.getElementById("historia_clinica").value = hc;
-
-      const ff = pickField(registro, ["FICHA FAMILIAR", "FICHA_FAMILIAR", "FFAMILIAR", "FF"]);
-      if (ff) fichaInput.value = conservarCeroInicial(ff);
-
-      const ecRaw = pickField(registro, ["ESTADO CIVIL", "ESTADO_CIVIL", "ESTADO CIVIL (MADRE)"]).toUpperCase();
-      if (ecRaw) {
-        const ecSelect = document.getElementById("estado_civil");
-        const matchEc = Array.from(ecSelect.options).find((o) => o.value === ecRaw || ecRaw.includes(o.value));
-        if (matchEc) ecSelect.value = matchEc.value;
-      }
-
-      const tel1 = pickField(registro, ["TELEFONO", "TELEFONO 1", "TELEFONO1", "CELULAR", "CELULAR 1"]);
-      if (tel1) document.getElementById("telefono").value = tel1;
-
-      const tel2 = pickField(registro, ["TELEFONO-2", "TELEFONO 2", "TELEFONO2", "CELULAR 2"]);
-      if (tel2) document.getElementById("telefono_2").value = tel2;
-
-      const sector = pickField(registro, ["SECTOR", "SECTOR / LOCALIDAD"]);
-      if (sector) sectorInput.value = conservarCeroInicial(sector);
-
-      const mz = pickField(registro, ["MZ", "MZ / LOTE", "MANZANA"]);
-      if (mz) document.getElementById("mz").value = mz;
-
-      const refDir = pickField(registro, ["REFERENCIA DE DIRECCION", "REFERENCIA_DIRECCION", "REF_DIRECCION", "DIRECCION", "DIRECCIÓN"]);
-      if (refDir) document.getElementById("referencia_direccion").value = refDir;
-
-      const geo = pickField(registro, ["GEOREFERENCIA", "GEO", "COORDENADAS", "GPS"]);
-      if (geo) document.getElementById("georeferencia").value = geo;
-
-      const juntosRaw = pickField(registro, ["JUNTOS", "PROGRAMA JUNTOS", "PROGRAMA_JUNTOS"]).toUpperCase();
-      if (juntosRaw === "SI" || juntosRaw === "SÍ" || juntosRaw === "1" || juntosRaw === "TRUE") {
-        document.getElementById("juntos").value = "SI";
-      } else if (juntosRaw === "NO" || juntosRaw === "0" || juntosRaw === "FALSE") {
-        document.getElementById("juntos").value = "NO";
-      }
-
-      const sectorista = pickField(registro, ["SECTORISTA", "RESPONSABLE SECTOR", "RESPONSABLE DE SECTOR"]);
-      if (sectorista) {
-        sectoristaInput.value = conservarCeroInicial(sectorista);
-      } else {
-        sectoristaInput.value = "";
-        pickerSectoristas.abrir();
-      }
-
+      rellenarFormularioDesdeObjeto(registro, false);
       snapshotPadron = capturarEstadoActualPadron();
-      msgLookup.textContent = "✅ Datos cargados desde el padrón (se sincronizarán si los modificas).";
+
+      msgLookup.textContent = ultimoRegistroExistente
+        ? "Datos del padrón cargados. El niño ya figura en tamizados (puedes pulsar Editar registro)."
+        : "Datos cargados correctamente.";
     } catch (err) {
-      msgLookup.textContent = "No se pudo consultar automáticamente; completa los campos manualmente.";
+      msgLookup.textContent = "Completa o verifica los datos manualmente.";
     }
   }
 
@@ -958,7 +1904,7 @@
     }
   });
 
-  // 2. Cálculo automático de CONDICION CLINICA según reglas exactas
+  // 2. Cálculo automático de CONDICION CLINICA
   function calcularCondicionClinica() {
     const eg = parseInt(egInput.value, 10);
     const peso = parseFloat(pesoInput.value);
@@ -970,20 +1916,14 @@
       errEg.style.display = "none";
     }
 
-    let clasificacion = [];
+    const clasificacion = [];
 
     if (!isNaN(eg) && eg >= 20 && eg <= 45) {
-      if (eg < 28) {
-        clasificacion.push("Prematuro Extremo");
-      } else if (eg >= 28 && eg <= 32) {
-        clasificacion.push("Muy Prematuro");
-      } else if (eg >= 33 && eg <= 36) {
-        clasificacion.push("Prematuro moderado");
-      } else if (eg >= 37 && eg <= 41) {
-        clasificacion.push("A término");
-      } else if (eg >= 42) {
-        clasificacion.push("Postérmino");
-      }
+      if (eg < 28) clasificacion.push("Prematuro Extremo");
+      else if (eg >= 28 && eg <= 32) clasificacion.push("Muy Prematuro");
+      else if (eg >= 33 && eg <= 36) clasificacion.push("Prematuro moderado");
+      else if (eg >= 37 && eg <= 41) clasificacion.push("A término");
+      else if (eg >= 42) clasificacion.push("Postérmino");
     }
 
     if (!isNaN(peso) && peso > 0 && peso < 2500) {
@@ -1028,15 +1968,12 @@
     );
   }
 
-  function formatearFechaDMY(isoDate) {
-    if (!isoDate) return "";
-    const [yyyy, mm, dd] = isoDate.split("-");
-    return `${dd}/${mm}/${yyyy}`;
-  }
-
   function limpiarFormulario() {
     snapshotPadron = null;
     padronRowInput.value = "";
+    ultimoRegistroExistente = null;
+    ocultarAlertaExistente();
+    cancelarModoEdicion(true);
     setTimeout(() => {
       condicionInput.value = "";
       otroEessBox.style.display = "none";
@@ -1044,9 +1981,34 @@
       document.getElementById("errFecha").style.display = "none";
       msgLookup.textContent = "";
       statusBox.style.display = "none";
-      pickerSectoristas.cerrar();
-      pickerSectores.cerrar();
     }, 10);
+  }
+
+  // WhatsApp helper: arma enlace y mensaje con fecha de tamizaje y portal INMP consultado con DNI materno
+  function evaluarPromptWhatsapp({ apellidos_nombres, telefono, fecha_tamizaje }) {
+    const digitos = String(telefono || "").replace(/\D/g, "");
+    if (!digitos) {
+      whatsappPromptBox.classList.remove("show");
+      return;
+    }
+
+    const numeroWa = digitos.length === 9 && digitos.startsWith("9") ? `51${digitos}` : digitos;
+    const fechaTexto = fecha_tamizaje || "registrada";
+    const pacienteTexto = apellidos_nombres ? ` de *${apellidos_nombres}*` : "";
+
+    const mensaje =
+      `Hola mamá, le saludamos del servicio de *Tamizaje Neonatal*. ` +
+      `Le recordamos que el tamizaje neonatal${pacienteTexto} se realizó el *${fechaTexto}*. ` +
+      `Puede consultar los resultados en la web oficial *${URL_RESULTADOS_INMP}* ingresando el *DNI materno*.`;
+
+    whatsappResumen.textContent = `Celular registrado: ${telefono} • Fecha de tamizaje: ${fechaTexto}`;
+    whatsappPreviewText.textContent = mensaje;
+    btnEnviarWhatsappLink.href = `https://wa.me/${numeroWa}?text=${encodeURIComponent(mensaje)}`;
+    whatsappPromptBox.classList.add("show");
+  }
+
+  function ocultarPromptWhatsapp() {
+    whatsappPromptBox.classList.remove("show");
   }
 
   // Envía modificaciones detectadas de los datos del padrón hacia WEB_APP_URL
@@ -1106,7 +2068,7 @@
     return true;
   }
 
-  // 5. Envío a Google Apps Script (tamizajeneo) + sincronización con WEB_APP_URL si hubo cambios
+  // 5. Envío a Google Apps Script (crear o actualizar en tamizajeneo) + sincronización con WEB_APP_URL
   document.getElementById("tamizajeForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -1133,7 +2095,12 @@
       ? `Otro: ${eessOtro.value.trim()}`
       : eessSelect.value;
 
+    const esEdicion = editModeInput.value === "true";
+
     const payload = {
+      action: esEdicion ? "update" : "create",
+      row: esEdicion && editRowInput.value ? Number(editRowInput.value) : undefined,
+      targetDni: esEdicion ? conservarCeroInicial(editTargetDniInput.value || dniInput.value) : undefined,
       dni: conservarCeroInicial(dniInput.value),
       apellidos_nombres: document.getElementById("apellidos_nombres").value.trim(),
       fn: formatearFechaDMY(fnInput.value),
@@ -1160,7 +2127,7 @@
 
     const btn = document.getElementById("btnGuardar");
     btn.disabled = true;
-    btn.textContent = "Guardando...";
+    btn.textContent = esEdicion ? "Actualizando..." : "Guardando...";
     statusBox.style.display = "none";
 
     try {
@@ -1174,9 +2141,16 @@
       const actualizadoEnPadron = await sincronizarModificacionesPadron(payload);
 
       statusBox.className = "ok";
-      statusBox.textContent = actualizadoEnPadron
-        ? "✅ Registro guardado y cambios sincronizados en la hoja de origen (WEB_APP_URL)."
-        : "✅ Registro enviado correctamente a Google Sheets.";
+      if (esEdicion) {
+        statusBox.textContent = "✅ Registro actualizado correctamente en Google Sheets.";
+      } else {
+        statusBox.textContent = actualizadoEnPadron
+          ? "✅ Registro guardado y cambios sincronizados en la hoja de origen."
+          : "✅ Registro enviado correctamente a Google Sheets.";
+      }
+
+      evaluarPromptWhatsapp(payload);
+      registrosTamizadosCache = [];
 
       form.reset();
       limpiarFormulario();
@@ -1190,11 +2164,286 @@
     }
   });
 
-  // Inicializar catálogos desde ADMIN al cargar la página
+  /* Carga registros desde tamizajeneo para Exportación, Mapa y Estadísticas */
+  async function cargarRegistrosTamizados(forzar = false) {
+    if (!forzar && registrosTamizadosCache.length > 0) {
+      return registrosTamizadosCache;
+    }
+
+    try {
+      const res = await fetch(`${tamizajeneo}?action=list`);
+      if (!res.ok) throw new Error("Error al consultar tamizajeneo");
+      const json = await res.json();
+      const lista = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+      registrosTamizadosCache = lista;
+      return lista;
+    } catch (err) {
+      document.getElementById("msgExport").textContent = "No se pudo cargar el listado de tamizados.";
+      return registrosTamizadosCache;
+    }
+  }
+
+  function obtenerRegistrosFiltrados() {
+    const fechaFiltro = document.getElementById("filtroFechaTamizaje").value.trim();
+    const dniFiltro = conservarCeroInicial(document.getElementById("filtroDniExport").value).toLowerCase();
+    const nombreFiltro = document.getElementById("filtroNombreExport").value.trim().toUpperCase();
+
+    return registrosTamizadosCache.filter((reg) => {
+      const dniReg = conservarCeroInicial(pickField(reg, ["DNI"])).toLowerCase();
+      const nomReg = pickField(reg, ["APELLIDOS Y NOMBRES"]).toUpperCase();
+      const fechaRaw = pickField(reg, ["FECHA DE TAMIZAJE"]);
+      const fechaIso = normalizarFechaISO(fechaRaw);
+
+      if (fechaFiltro && fechaIso !== fechaFiltro) return false;
+      if (dniFiltro && !dniReg.includes(dniFiltro)) return false;
+      if (nombreFiltro && !nomReg.includes(nombreFiltro)) return false;
+      return true;
+    });
+  }
+
+  function aplicarFiltrosTamizados() {
+    const filtrados = obtenerRegistrosFiltrados();
+    const tbody = document.getElementById("tbodyTamizados");
+    document.getElementById("msgExport").textContent = `Mostrando ${filtrados.length} registro(s) tamizado(s).`;
+
+    if (!filtrados.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:18px; color:#64748b;">No hay registros que coincidan con el filtro.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtrados.map((reg, idx) => {
+      const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+      const nom = pickField(reg, ["APELLIDOS Y NOMBRES"]);
+      const ft = formatearFechaDMY(pickField(reg, ["FECHA DE TAMIZAJE"]));
+      const sec = pickField(reg, ["SECTOR"]);
+      const cond = pickField(reg, ["CONDICION CLINICA"]);
+      const tel = pickField(reg, ["TELEFONO"]);
+
+      return `
+        <tr>
+          <td><strong>${escaparTexto(dni)}</strong></td>
+          <td>${escaparTexto(nom)}</td>
+          <td>${escaparTexto(ft)}</td>
+          <td>${escaparTexto(sec)}</td>
+          <td>${escaparTexto(cond)}</td>
+          <td>${escaparTexto(tel)}</td>
+          <td>
+            <button type="button" class="btn-secondary" style="min-height:30px; padding:4px 10px;" onclick="editarDesdeTabla(${idx})">
+              ✏️ Editar
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function editarDesdeTabla(indiceFiltrado) {
+    const filtrados = obtenerRegistrosFiltrados();
+    const reg = filtrados[indiceFiltrado];
+    if (!reg) return;
+
+    cambiarPestana("panel-registro");
+    const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+    limpiarCamposParaNuevaConsulta(dni);
+    ultimoRegistroExistente = reg;
+    rellenarFormularioDesdeObjeto(reg, true);
+  }
+
+  function limpiarFiltrosTamizados() {
+    document.getElementById("filtroFechaTamizaje").value = "";
+    document.getElementById("filtroDniExport").value = "";
+    document.getElementById("filtroNombreExport").value = "";
+    aplicarFiltrosTamizados();
+  }
+
+  function exportarExcelFiltrado() {
+    const filtrados = obtenerRegistrosFiltrados();
+    if (!filtrados.length) {
+      alert("No hay registros filtrados para exportar a Excel.");
+      return;
+    }
+
+    const columnas = [
+      "DNI", "APELLIDOS Y NOMBRES", "FN", "SEXO", "HISTORIA CLINICA",
+      "FICHA FAMILIAR", "TELEFONO", "ESTADO CIVIL", "SECTOR",
+      "REFERENCIA DE DIRECCION", "MZ", "GEOREFERENCIA", "TELEFONO-2",
+      "JUNTOS", "SECTORISTA", "EDAD GESTACIONAL", "PESO AL NACER",
+      "TIPO DE PARTO", "CONDICION CLINICA", "FECHA DE TAMIZAJE",
+      "EESS DE TAMIZAJE", "OBSERVACIONES"
+    ];
+
+    const filasHtml = filtrados.map((reg) => {
+      return `<tr>${columnas.map((col) => {
+        const val = col === "DNI" || col === "FICHA FAMILIAR"
+          ? conservarCeroInicial(pickField(reg, [col]))
+          : pickField(reg, [col]);
+        const esTexto = ["DNI", "FICHA FAMILIAR", "TELEFONO", "TELEFONO-2", "HISTORIA CLINICA"].includes(col);
+        const estilo = esTexto ? ' style="mso-number-format:\\@;"' : "";
+        return `<td${estilo}>${escaparTexto(val)}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+
+    const htmlExcel = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:x="urn:schemas-microsoft-com:office:excel"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1">
+          <thead>
+            <tr>${columnas.map((c) => `<th>${escaparTexto(c)}</th>`).join("")}</tr>
+          </thead>
+          <tbody>${filasHtml}</tbody>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob(["\uFEFF" + htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    const hoy = new Date().toISOString().slice(0, 10);
+    enlace.href = url;
+    enlace.download = `Tamizaje_Neonatal_${hoy}.xls`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    URL.revokeObjectURL(url);
+  }
+
+  /* Mapa moderno con georeferencias */
+  function parsearCoordenadas(geoTexto) {
+    if (!geoTexto) return null;
+    const match = String(geoTexto).match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+    if (!match) return null;
+    const lat = parseFloat(match[1]);
+    const lng = parseFloat(match[2]);
+    if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return null;
+    }
+    return [lat, lng];
+  }
+
+  function renderizarMapaTamizados() {
+    if (typeof L === "undefined") {
+      document.getElementById("msgMapa").textContent = "El mapa requiere conexión a internet para cargar Leaflet.";
+      return;
+    }
+
+    if (!mapaLeaflet) {
+      mapaLeaflet = L.map("mapaTamizados").setView([-9.295, -76.001], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(mapaLeaflet);
+      capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
+    }
+
+    capaMarcadores.clearLayers();
+    const puntos = [];
+
+    registrosTamizadosCache.forEach((reg) => {
+      const coords = parsearCoordenadas(pickField(reg, ["GEOREFERENCIA"]));
+      if (!coords) return;
+
+      const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+      const nom = pickField(reg, ["APELLIDOS Y NOMBRES"]) || "Sin nombre";
+      const sec = pickField(reg, ["SECTOR"]) || "Sin sector";
+      const ft = formatearFechaDMY(pickField(reg, ["FECHA DE TAMIZAJE"])) || "Sin fecha";
+      const ref = pickField(reg, ["REFERENCIA DE DIRECCION"]) || "";
+
+      const marker = L.marker(coords).addTo(capaMarcadores);
+      marker.bindPopup(`
+        <strong>${escaparTexto(nom)}</strong><br/>
+        DNI: ${escaparTexto(dni)}<br/>
+        Sector: ${escaparTexto(sec)}<br/>
+        Fecha tamizaje: ${escaparTexto(ft)}<br/>
+        ${ref ? `Ref.: ${escaparTexto(ref)}` : ""}
+      `);
+      puntos.push(coords);
+    });
+
+    document.getElementById("msgMapa").textContent = puntos.length
+      ? `${puntos.length} ubicación(es) georeferenciada(s) en el mapa.`
+      : "No hay coordenadas válidas registradas en GEOREFERENCIA.";
+
+    setTimeout(() => {
+      mapaLeaflet.invalidateSize();
+      if (puntos.length === 1) {
+        mapaLeaflet.setView(puntos[0], 15);
+      } else if (puntos.length > 1) {
+        mapaLeaflet.fitBounds(puntos, { padding: [30, 30] });
+      }
+    }, 120);
+  }
+
+  /* Estadísticas por fechas y sectores */
+  function renderizarBarras(contenedorEl, mapaConteo, ordenFecha = false) {
+    const entradas = Object.entries(mapaConteo);
+    if (!entradas.length) {
+      contenedorEl.innerHTML = `<div class="picker-empty-box">Sin datos disponibles.</div>`;
+      return;
+    }
+
+    if (ordenFecha) {
+      entradas.sort((a, b) => {
+        const fa = normalizarFechaISO(a[0]);
+        const fb = normalizarFechaISO(b[0]);
+        return fb.localeCompare(fa);
+      });
+    } else {
+      entradas.sort((a, b) => b[1] - a[1]);
+    }
+
+    const maxVal = Math.max(...entradas.map(([, v]) => v), 1);
+
+    contenedorEl.innerHTML = entradas.map(([etiqueta, cantidad]) => {
+      const pct = Math.round((cantidad / maxVal) * 100);
+      return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escaparTexto(etiqueta)}</span>
+            <span>${cantidad}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderizarEstadisticas() {
+    const porFecha = {};
+    const porSector = {};
+    let bajoPeso = 0;
+
+    registrosTamizadosCache.forEach((reg) => {
+      const fechaFmt = formatearFechaDMY(pickField(reg, ["FECHA DE TAMIZAJE"])) || "SIN FECHA";
+      const sectorFmt = pickField(reg, ["SECTOR"]) || "SIN SECTOR";
+      const condFmt = pickField(reg, ["CONDICION CLINICA"]).toUpperCase();
+      const pesoVal = parseFloat(pickField(reg, ["PESO AL NACER"]));
+
+      porFecha[fechaFmt] = (porFecha[fechaFmt] || 0) + 1;
+      porSector[sectorFmt] = (porSector[sectorFmt] || 0) + 1;
+
+      if (condFmt.includes("BAJO PESO") || (!isNaN(pesoVal) && pesoVal > 0 && pesoVal < 2500)) {
+        bajoPeso += 1;
+      }
+    });
+
+    document.getElementById("kpiTotalTamizados").textContent = registrosTamizadosCache.length;
+    document.getElementById("kpiTotalFechas").textContent = Object.keys(porFecha).length;
+    document.getElementById("kpiTotalSectores").textContent = Object.keys(porSector).length;
+    document.getElementById("kpiBajoPeso").textContent = bajoPeso;
+
+    renderizarBarras(document.getElementById("statsPorFecha"), porFecha, true);
+    renderizarBarras(document.getElementById("statsPorSector"), porSector, false);
+  }
+
+  // Inicializar catálogos en segundo plano al cargar la página
   cargarSectoristas(false);
   cargarSectores(false);
 </script>
 
 </body>
 </html>
-```[cite: 8, 9, 10]
