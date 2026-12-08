@@ -12,6 +12,7 @@
       --primary-light: #14b8a6;
       --primary-soft: #f0fdfa;
       --accent: #0284c7;
+      --gmaps-blue: #1a73e8;
       --warm: #f59e0b;
       --bg: #eef6f7;
       --card: #ffffff;
@@ -239,6 +240,24 @@
       background: #c2410c;
     }
 
+    .btn-delete-record {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-delete-record:hover {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+
     .section-title {
       font-size: 0.96rem;
       font-weight: 800;
@@ -343,11 +362,12 @@
     .input-group {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .input-group input {
       flex: 1;
-      min-width: 0;
+      min-width: 120px;
     }
 
     .btn-secondary {
@@ -362,6 +382,10 @@
       white-space: nowrap;
       transition: background 0.15s, transform 0.1s;
       min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .btn-secondary:hover {
@@ -376,14 +400,16 @@
       background: var(--primary);
       color: #fff;
       border: none;
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
       transition: background 0.18s ease, transform 0.1s ease;
     }
 
@@ -400,20 +426,60 @@
       background: var(--whatsapp);
       color: #fff;
       border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       text-decoration: none;
       transition: background 0.18s ease;
     }
 
     .btn-whatsapp:hover {
       background: var(--whatsapp-dark);
+    }
+
+    .btn-call {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.18s ease;
+    }
+
+    .btn-call:hover {
+      background: #115e59;
+    }
+
+    .btn-gmaps {
+      background: var(--gmaps-blue);
+      color: #fff;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.18s ease;
+    }
+
+    .btn-gmaps:hover {
+      background: #1557b0;
     }
 
     .actions {
@@ -671,7 +737,7 @@
     /* Secciones secundarias: Exportar, Mapa y Estadísticas */
     .filter-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
       background: #f8fafc;
       padding: 16px;
@@ -714,12 +780,115 @@
       background: #f0fdfa;
     }
 
+    .row-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Alerta de registros sin georeferencia */
+    .no-geo-alert {
+      display: none;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      color: #7f1d1d;
+      font-size: 0.88rem;
+    }
+
+    .no-geo-alert.show {
+      display: block;
+    }
+
+    .no-geo-list {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .no-geo-chip {
+      background: #ffffff;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Contenedor de Mapa Interactivo Estilo Google Maps */
+    .gmap-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .gmap-layer-switch {
+      display: inline-flex;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .gmap-layer-btn {
+      border: none;
+      background: #fff;
+      color: #334155;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .gmap-layer-btn.active {
+      background: var(--gmaps-blue);
+      color: #fff;
+    }
+
     #mapaTamizados {
       width: 100%;
-      height: 460px;
+      height: 500px;
       border-radius: 14px;
       border: 1.5px solid #cbd5e1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
       z-index: 1;
+    }
+
+    .gmap-popup {
+      min-width: 235px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #1e293b;
+    }
+
+    .gmap-popup-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .gmap-popup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .gmap-popup-actions a {
+      color: #fff !important;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
     }
 
     .stats-kpis {
@@ -1094,8 +1263,15 @@
 
     <div class="filter-bar">
       <div class="field">
-        <label for="filtroFechaTamizaje">FECHA DE TAMIZAJE</label>
-        <input type="date" id="filtroFechaTamizaje" />
+        <label for="filtroFechaDesde">FECHA TAMIZAJE DESDE</label>
+        <input type="date" id="filtroFechaDesde" />
+        <span class="hint">Ej. 15/01/2025</span>
+      </div>
+
+      <div class="field">
+        <label for="filtroFechaHasta">FECHA TAMIZAJE HASTA</label>
+        <input type="date" id="filtroFechaHasta" />
+        <span class="hint">Ej. 20/03/2026</span>
       </div>
 
       <div class="field">
@@ -1141,13 +1317,27 @@
     </div>
   </section>
 
-  <!-- PESTAÑA 3: MAPA DE GEOREFERENCIA -->
+  <!-- PESTAÑA 3: MAPA INTERACTIVO ESTILO GOOGLE MAPS -->
   <section id="panel-mapa" class="tab-panel">
-    <div class="section-title">Mapa de Ubicación de Niños Tamizados</div>
-    <p class="hint" style="margin-bottom: 12px;">
-      Se muestran los registros que tienen coordenadas válidas en <strong>GEOREFERENCIA</strong> (ejemplo: <code>-9.295, -76.001</code>).
-    </p>
-    <div id="msgMapa" class="lookup-msg" style="margin-bottom: 10px;"></div>
+    <div class="section-title">Mapa Interactivo de Ubicación de Niños Tamizados</div>
+
+    <div id="noGeoAlertBox" class="no-geo-alert">
+      <strong id="noGeoAlertTitle">⚠️ Registros sin georeferencia</strong>
+      <div id="noGeoAlertList" class="no-geo-list"></div>
+    </div>
+
+    <div class="gmap-toolbar">
+      <div id="msgMapa" class="lookup-msg"></div>
+      <div class="gmap-layer-switch" role="group" aria-label="Tipo de mapa">
+        <button type="button" class="gmap-layer-btn active" id="btnCapaMapa" onclick="cambiarCapaMapa('mapa')">
+          🗺️ Mapa
+        </button>
+        <button type="button" class="gmap-layer-btn" id="btnCapaSatelite" onclick="cambiarCapaMapa('satelite')">
+          🛰️ Satélite
+        </button>
+      </div>
+    </div>
+
     <div id="mapaTamizados"></div>
   </section>
 
@@ -1273,6 +1463,8 @@
   let ultimoRegistroExistente = null;
   let tipoModalActual = null;
   let mapaLeaflet = null;
+  let capaCalles = null;
+  let capaSatelite = null;
   let capaMarcadores = null;
 
   const CAMPOS_PADRON = [
@@ -1985,25 +2177,33 @@
   }
 
   // WhatsApp helper: arma enlace y mensaje con fecha de tamizaje y portal INMP consultado con DNI materno
-  function evaluarPromptWhatsapp({ apellidos_nombres, telefono, fecha_tamizaje }) {
+  function construirEnlaceWhatsapp(telefono, apellidos_nombres, fecha_tamizaje) {
     const digitos = String(telefono || "").replace(/\D/g, "");
-    if (!digitos) {
-      whatsappPromptBox.classList.remove("show");
-      return;
-    }
-
+    if (!digitos) return null;
     const numeroWa = digitos.length === 9 && digitos.startsWith("9") ? `51${digitos}` : digitos;
     const fechaTexto = fecha_tamizaje || "registrada";
     const pacienteTexto = apellidos_nombres ? ` de *${apellidos_nombres}*` : "";
-
     const mensaje =
       `Hola mamá, le saludamos del servicio de *Tamizaje Neonatal*. ` +
       `Le recordamos que el tamizaje neonatal${pacienteTexto} se realizó el *${fechaTexto}*. ` +
       `Puede consultar los resultados en la web oficial *${URL_RESULTADOS_INMP}* ingresando el *DNI materno*.`;
+    return {
+      numeroWa,
+      mensaje,
+      url: `https://wa.me/${numeroWa}?text=${encodeURIComponent(mensaje)}`
+    };
+  }
 
-    whatsappResumen.textContent = `Celular registrado: ${telefono} • Fecha de tamizaje: ${fechaTexto}`;
-    whatsappPreviewText.textContent = mensaje;
-    btnEnviarWhatsappLink.href = `https://wa.me/${numeroWa}?text=${encodeURIComponent(mensaje)}`;
+  function evaluarPromptWhatsapp({ apellidos_nombres, telefono, fecha_tamizaje }) {
+    const infoWa = construirEnlaceWhatsapp(telefono, apellidos_nombres, fecha_tamizaje);
+    if (!infoWa) {
+      whatsappPromptBox.classList.remove("show");
+      return;
+    }
+
+    whatsappResumen.textContent = `Celular registrado: ${telefono} • Fecha de tamizaje: ${fecha_tamizaje || "registrada"}`;
+    whatsappPreviewText.textContent = infoWa.mensaje;
+    btnEnviarWhatsappLink.href = infoWa.url;
     whatsappPromptBox.classList.add("show");
   }
 
@@ -2184,7 +2384,8 @@
   }
 
   function obtenerRegistrosFiltrados() {
-    const fechaFiltro = document.getElementById("filtroFechaTamizaje").value.trim();
+    const desdeIso = document.getElementById("filtroFechaDesde").value.trim();
+    const hastaIso = document.getElementById("filtroFechaHasta").value.trim();
     const dniFiltro = conservarCeroInicial(document.getElementById("filtroDniExport").value).toLowerCase();
     const nombreFiltro = document.getElementById("filtroNombreExport").value.trim().toUpperCase();
 
@@ -2194,7 +2395,8 @@
       const fechaRaw = pickField(reg, ["FECHA DE TAMIZAJE"]);
       const fechaIso = normalizarFechaISO(fechaRaw);
 
-      if (fechaFiltro && fechaIso !== fechaFiltro) return false;
+      if (desdeIso && (!fechaIso || fechaIso < desdeIso)) return false;
+      if (hastaIso && (!fechaIso || fechaIso > hastaIso)) return false;
       if (dniFiltro && !dniReg.includes(dniFiltro)) return false;
       if (nombreFiltro && !nomReg.includes(nombreFiltro)) return false;
       return true;
@@ -2228,9 +2430,14 @@
           <td>${escaparTexto(cond)}</td>
           <td>${escaparTexto(tel)}</td>
           <td>
-            <button type="button" class="btn-secondary" style="min-height:30px; padding:4px 10px;" onclick="editarDesdeTabla(${idx})">
-              ✏️ Editar
-            </button>
+            <div class="row-actions">
+              <button type="button" class="btn-secondary" style="min-height:30px; padding:4px 10px;" onclick="editarDesdeTabla(${idx})">
+                ✏️ Editar
+              </button>
+              <button type="button" class="btn-delete-record" onclick="eliminarSoloDeTamizaje(${idx})">
+                🗑️ Eliminar
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -2249,8 +2456,54 @@
     rellenarFormularioDesdeObjeto(reg, true);
   }
 
+  // Elimina ÚNICAMENTE de la hoja/excel de tamizados (tamizajeneo), nunca de WEB_APP_URL
+  async function eliminarSoloDeTamizaje(indiceFiltrado) {
+    const filtrados = obtenerRegistrosFiltrados();
+    const reg = filtrados[indiceFiltrado];
+    if (!reg) return;
+
+    const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+    const nombre = pickField(reg, ["APELLIDOS Y NOMBRES"]) || dni;
+    const fila = pickField(reg, ["_FILA", "FILA", "ROW"]);
+
+    const confirmar = confirm(
+      `¿Seguro que deseas eliminar a "${nombre}" (DNI: ${dni}) de la lista de tamizados?\n\nEsta acción solo borra el registro en el Excel de tamizaje.`
+    );
+    if (!confirmar) return;
+
+    try {
+      await fetch(tamizajeneo, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "delete",
+          row: fila ? Number(fila) : undefined,
+          targetDni: dni,
+          dni: dni
+        })
+      });
+
+      registrosTamizadosCache = registrosTamizadosCache.filter((item) => {
+        const itemFila = pickField(item, ["_FILA", "FILA", "ROW"]);
+        if (fila && itemFila) {
+          return String(itemFila) !== String(fila);
+        }
+        return item !== reg;
+      });
+
+      aplicarFiltrosTamizados();
+      renderizarEstadisticas();
+      renderizarMapaTamizados();
+      document.getElementById("msgExport").textContent = `🗑️ Registro de ${nombre} eliminado de tamizaje.`;
+    } catch (err) {
+      alert("No se pudo eliminar el registro de tamizaje. Verifica tu conexión.");
+    }
+  }
+
   function limpiarFiltrosTamizados() {
-    document.getElementById("filtroFechaTamizaje").value = "";
+    document.getElementById("filtroFechaDesde").value = "";
+    document.getElementById("filtroFechaHasta").value = "";
     document.getElementById("filtroDniExport").value = "";
     document.getElementById("filtroNombreExport").value = "";
     aplicarFiltrosTamizados();
@@ -2311,7 +2564,7 @@
     URL.revokeObjectURL(url);
   }
 
-  /* Mapa moderno con georeferencias */
+  /* Mapa interactivo estilo Google Maps con WhatsApp, Llamada y Google Maps */
   function parsearCoordenadas(geoTexto) {
     if (!geoTexto) return null;
     const match = String(geoTexto).match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
@@ -2324,54 +2577,134 @@
     return [lat, lng];
   }
 
+  function crearIconoPinGoogle() {
+    return L.divIcon({
+      className: "gmap-custom-pin",
+      html: `
+        <div style="transform: translate(-14px, -36px); filter: drop-shadow(0 4px 8px rgba(15,23,42,0.35));">
+          <svg width="28" height="38" viewBox="0 0 28 38" fill="none">
+            <path d="M14 0C6.268 0 0 6.268 0 14C0 24.5 14 38 14 38C14 38 28 24.5 28 14C28 6.268 21.732 0 14 0Z" fill="#ea4335"/>
+            <circle cx="14" cy="14" r="6" fill="#ffffff"/>
+          </svg>
+        </div>
+      `,
+      iconSize: [28, 38],
+      iconAnchor: [14, 38],
+      popupAnchor: [0, -34]
+    });
+  }
+
+  function cambiarCapaMapa(tipoCapa) {
+    const btnMapa = document.getElementById("btnCapaMapa");
+    const btnSat = document.getElementById("btnCapaSatelite");
+    if (!mapaLeaflet || !capaCalles || !capaSatelite) return;
+
+    if (tipoCapa === "satelite") {
+      if (mapaLeaflet.hasLayer(capaCalles)) mapaLeaflet.removeLayer(capaCalles);
+      if (!mapaLeaflet.hasLayer(capaSatelite)) capaSatelite.addTo(mapaLeaflet);
+      btnSat.classList.add("active");
+      btnMapa.classList.remove("active");
+    } else {
+      if (mapaLeaflet.hasLayer(capaSatelite)) mapaLeaflet.removeLayer(capaSatelite);
+      if (!mapaLeaflet.hasLayer(capaCalles)) capaCalles.addTo(mapaLeaflet);
+      btnMapa.classList.add("active");
+      btnSat.classList.remove("active");
+    }
+  }
+
   function renderizarMapaTamizados() {
+    const noGeoBox = document.getElementById("noGeoAlertBox");
+    const noGeoTitle = document.getElementById("noGeoAlertTitle");
+    const noGeoList = document.getElementById("noGeoAlertList");
+
+    const sinGeo = [];
+    const puntos = [];
+
+    registrosTamizadosCache.forEach((reg) => {
+      const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
+      const nom = pickField(reg, ["APELLIDOS Y NOMBRES"]) || "Sin nombre";
+      const coords = parsearCoordenadas(pickField(reg, ["GEOREFERENCIA"]));
+      if (!coords) {
+        sinGeo.push(`${nom} (${dni || "S/N"})`);
+      } else {
+        puntos.push({ reg, coords, dni, nom });
+      }
+    });
+
+    if (sinGeo.length > 0) {
+      noGeoTitle.textContent = `⚠️ ${sinGeo.length} registro(s) tamizado(s) no tienen georeferencia registrada:`;
+      noGeoList.innerHTML = sinGeo.map((item) => `<span class="no-geo-chip">${escaparTexto(item)}</span>`).join("");
+      noGeoBox.classList.add("show");
+    } else {
+      noGeoBox.classList.remove("show");
+    }
+
     if (typeof L === "undefined") {
-      document.getElementById("msgMapa").textContent = "El mapa requiere conexión a internet para cargar Leaflet.";
+      document.getElementById("msgMapa").textContent = "El mapa requiere conexión a internet.";
       return;
     }
 
     if (!mapaLeaflet) {
-      mapaLeaflet = L.map("mapaTamizados").setView([-9.295, -76.001], 13);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      mapaLeaflet = L.map("mapaTamizados", { zoomControl: true }).setView([-9.295, -76.001], 14);
+      capaCalles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
         attribution: "&copy; OpenStreetMap"
-      }).addTo(mapaLeaflet);
+      });
+      capaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+      });
+      capaCalles.addTo(mapaLeaflet);
       capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
     }
 
     capaMarcadores.clearLayers();
-    const puntos = [];
+    const pinIcono = crearIconoPinGoogle();
+    const coordenadasBounds = [];
 
-    registrosTamizadosCache.forEach((reg) => {
-      const coords = parsearCoordenadas(pickField(reg, ["GEOREFERENCIA"]));
-      if (!coords) return;
-
-      const dni = conservarCeroInicial(pickField(reg, ["DNI"]));
-      const nom = pickField(reg, ["APELLIDOS Y NOMBRES"]) || "Sin nombre";
+    puntos.forEach(({ reg, coords, dni, nom }) => {
+      const [lat, lng] = coords;
       const sec = pickField(reg, ["SECTOR"]) || "Sin sector";
       const ft = formatearFechaDMY(pickField(reg, ["FECHA DE TAMIZAJE"])) || "Sin fecha";
       const ref = pickField(reg, ["REFERENCIA DE DIRECCION"]) || "";
+      const tel = pickField(reg, ["TELEFONO"]) || "";
+      const digitosTel = tel.replace(/\D/g, "");
+      const waInfo = construirEnlaceWhatsapp(tel, nom, ft);
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`;
 
-      const marker = L.marker(coords).addTo(capaMarcadores);
+      const botonesContacto = `
+        <div class="gmap-popup-actions">
+          ${waInfo ? `<a href="${waInfo.url}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">💬 WhatsApp</a>` : ""}
+          ${digitosTel ? `<a href="tel:${encodeURIComponent(digitosTel)}" class="btn-call">📞 Llamar</a>` : ""}
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-gmaps">📍 Google Maps</a>
+        </div>
+      `;
+
+      const marker = L.marker(coords, { icon: pinIcono }).addTo(capaMarcadores);
       marker.bindPopup(`
-        <strong>${escaparTexto(nom)}</strong><br/>
-        DNI: ${escaparTexto(dni)}<br/>
-        Sector: ${escaparTexto(sec)}<br/>
-        Fecha tamizaje: ${escaparTexto(ft)}<br/>
-        ${ref ? `Ref.: ${escaparTexto(ref)}` : ""}
+        <div class="gmap-popup">
+          <div class="gmap-popup-title">${escaparTexto(nom)}</div>
+          <div><strong>DNI:</strong> ${escaparTexto(dni)}</div>
+          <div><strong>Celular:</strong> ${tel ? escaparTexto(tel) : "No registrado"}</div>
+          <div><strong>Sector:</strong> ${escaparTexto(sec)}</div>
+          <div><strong>Fecha tamizaje:</strong> ${escaparTexto(ft)}</div>
+          ${ref ? `<div><strong>Ref.:</strong> ${escaparTexto(ref)}</div>` : ""}
+          ${botonesContacto}
+        </div>
       `);
-      puntos.push(coords);
+      coordenadasBounds.push(coords);
     });
 
-    document.getElementById("msgMapa").textContent = puntos.length
-      ? `${puntos.length} ubicación(es) georeferenciada(s) en el mapa.`
+    document.getElementById("msgMapa").textContent = coordenadasBounds.length
+      ? `${coordenadasBounds.length} ubicación(es) georeferenciada(s) en el mapa interactivo.`
       : "No hay coordenadas válidas registradas en GEOREFERENCIA.";
 
     setTimeout(() => {
       mapaLeaflet.invalidateSize();
-      if (puntos.length === 1) {
-        mapaLeaflet.setView(puntos[0], 15);
-      } else if (puntos.length > 1) {
-        mapaLeaflet.fitBounds(puntos, { padding: [30, 30] });
+      if (coordenadasBounds.length === 1) {
+        mapaLeaflet.setView(coordenadasBounds[0], 16);
+      } else if (coordenadasBounds.length > 1) {
+        mapaLeaflet.fitBounds(coordenadasBounds, { padding: [36, 36] });
       }
     }, 120);
   }
