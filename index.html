@@ -427,6 +427,26 @@
       background: var(--whatsapp-dark);
     }
 
+    .btn-whatsapp-mini {
+      background: var(--whatsapp);
+      color: #fff !important;
+      border: none;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      transition: background 0.18s ease;
+    }
+
+    .btn-whatsapp-mini:hover {
+      background: var(--whatsapp-dark);
+    }
+
     .btn-call {
       background: var(--primary-dark);
       color: #fff;
@@ -627,7 +647,7 @@
       letter-spacing: 0.2px;
     }
 
-    /* Modal cariñoso con talón de piecito para alertas y felicitación */
+    /* Modal cariñoso con talón de piecito para alertas, confirmaciones y felicitaciones */
     .baby-alert-backdrop {
       display: none;
       position: fixed;
@@ -646,7 +666,7 @@
 
     .baby-alert-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
       border: 2px solid #f472b6;
       border-radius: 24px;
@@ -682,6 +702,14 @@
       font-weight: 600;
       color: #4a253a;
       line-height: 1.48;
+      white-space: pre-line;
+    }
+
+    .baby-alert-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     .btn-baby-ok {
@@ -700,6 +728,22 @@
     .btn-baby-ok:hover {
       background: linear-gradient(120deg, #db2777 0%, #be185d 100%);
       transform: translateY(-1px);
+    }
+
+    .btn-baby-cancel {
+      background: var(--pink-blush);
+      color: #5b1d3d;
+      border: 1.5px solid var(--pink-border);
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-baby-cancel:hover {
+      background: #fbcfe8;
     }
 
     /* Modal elegante estilo selector para Sector y Sectorista */
@@ -895,6 +939,12 @@
       background: var(--primary-soft);
     }
 
+    .phone-cell-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .geo-alert-badge {
       display: inline-flex;
       align-items: center;
@@ -1005,7 +1055,7 @@
     }
 
     .gmap-popup {
-      min-width: 235px;
+      min-width: 245px;
       font-size: 0.84rem;
       line-height: 1.45;
       color: #1e293b;
@@ -1497,10 +1547,10 @@
           🎯 Recentrar
         </button>
         <div class="gmap-layer-switch" role="group" aria-label="Tipo de mapa">
-          <button type="button" class="gmap-layer-btn active" id="btnCapaMapa" onclick="cambiarCapaMapa('mapa')">
+          <button type="button" class="gmap-layer-btn" id="btnCapaMapa" onclick="cambiarCapaMapa('mapa')">
             🗺️ Mapa
           </button>
-          <button type="button" class="gmap-layer-btn" id="btnCapaSatelite" onclick="cambiarCapaMapa('satelite')">
+          <button type="button" class="gmap-layer-btn active" id="btnCapaSatelite" onclick="cambiarCapaMapa('satelite')">
             🛰️ Satélite
           </button>
           <button type="button" class="gmap-layer-btn" id="btnCapaHibrido" onclick="cambiarCapaMapa('hibrido')">
@@ -1538,7 +1588,7 @@
 
     <div class="stats-grid">
       <div class="stat-box">
-        <h3>📅 Tamizajes por Fecha</h3>
+        <h3>📅 Tamizajes por Fecha (Actual hacia atrás)</h3>
         <div id="statsPorFecha">Sin datos cargados aún.</div>
       </div>
 
@@ -1567,7 +1617,7 @@
   </div>
 </div>
 
-<!-- MODAL CARIÑOSO CON TALÓN DE PIECITO PARA ALERTAS Y FELICITACIONES -->
+<!-- MODAL CARIÑOSO CON TALÓN DE PIECITO PARA ALERTAS, CONFIRMACIONES Y FELICITACIONES -->
 <div id="babyAlertBackdrop" class="baby-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="babyAlertTitle">
   <div class="baby-alert-card">
     <div class="heel-badge" aria-hidden="true">
@@ -1581,7 +1631,9 @@
     </div>
     <h2 id="babyAlertTitle" class="baby-alert-heading">Con mucho cariño</h2>
     <p id="babyAlertMessage" class="baby-alert-message"></p>
-    <button type="button" class="btn-baby-ok" onclick="cerrarAlertaPiecito()">Aceptar</button>
+    <div id="babyAlertActions" class="baby-alert-actions">
+      <button type="button" class="btn-baby-ok" onclick="cerrarAlertaPiecito(true)">Aceptar</button>
+    </div>
   </div>
 </div>
 
@@ -1663,6 +1715,7 @@
   const babyAlertBackdrop = document.getElementById("babyAlertBackdrop");
   const babyAlertTitle = document.getElementById("babyAlertTitle");
   const babyAlertMessage = document.getElementById("babyAlertMessage");
+  const babyAlertActions = document.getElementById("babyAlertActions");
 
   const whatsappPromptBox = document.getElementById("whatsappPromptBox");
   const whatsappResumen = document.getElementById("whatsappResumen");
@@ -1682,9 +1735,11 @@
   let registrosTamizadosCache = [];
   let ultimoRegistroExistente = null;
   let tipoModalActual = null;
+  let resolverAlertaPiecito = null;
   let mapaLeaflet = null;
   let capaCalles = null;
   let capaSatelite = null;
+  let capaSateliteRespaldo = null;
   let capaEtiquetas = null;
   let capaMarcadores = null;
   let ultimoBoundsMapa = null;
@@ -1724,17 +1779,37 @@
   }
 
   function mostrarAlertaPiecito(mensaje, titulo = "Con mucho cariño") {
+    resolverAlertaPiecito = null;
     babyAlertTitle.textContent = titulo;
     babyAlertMessage.textContent = mensaje;
+    babyAlertActions.innerHTML = `<button type="button" class="btn-baby-ok" onclick="cerrarAlertaPiecito(true)">Aceptar</button>`;
     babyAlertBackdrop.classList.add("open");
   }
 
-  function cerrarAlertaPiecito() {
+  function mostrarConfirmacionPiecito(mensaje, titulo = "¿Seguro que deseas continuar?") {
+    return new Promise((resolve) => {
+      resolverAlertaPiecito = resolve;
+      babyAlertTitle.textContent = titulo;
+      babyAlertMessage.textContent = mensaje;
+      babyAlertActions.innerHTML = `
+        <button type="button" class="btn-baby-ok" onclick="cerrarAlertaPiecito(true)">Aceptar</button>
+        <button type="button" class="btn-baby-cancel" onclick="cerrarAlertaPiecito(false)">Cancelar</button>
+      `;
+      babyAlertBackdrop.classList.add("open");
+    });
+  }
+
+  function cerrarAlertaPiecito(resultado = false) {
     babyAlertBackdrop.classList.remove("open");
+    if (typeof resolverAlertaPiecito === "function") {
+      const fnResolver = resolverAlertaPiecito;
+      resolverAlertaPiecito = null;
+      fnResolver(Boolean(resultado));
+    }
   }
 
   babyAlertBackdrop.addEventListener("click", (e) => {
-    if (e.target === babyAlertBackdrop) cerrarAlertaPiecito();
+    if (e.target === babyAlertBackdrop) cerrarAlertaPiecito(false);
   });
 
   function cambiarPestana(tabId) {
@@ -2766,6 +2841,13 @@
         ? `<span class="geo-ok-text">${escaparTexto(geoRaw)}</span>`
         : `<span class="geo-alert-badge">🚨 SIN GEOREFERENCIA</span>`;
       const tel = soloDigitos(pickField(reg, ["TELEFONO"]), 9);
+      const waInfo = construirEnlaceWhatsapp(tel, nom, ft);
+      const telHtml = tel
+        ? `<div class="phone-cell-group">
+             <span>${escaparTexto(tel)}</span>
+             ${waInfo ? `<a href="${waInfo.url}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-mini" title="Escribir a la mamita por WhatsApp">💬 WhatsApp</a>` : ""}
+           </div>`
+        : `<span style="color:#7a5c6e;">—</span>`;
 
       return `
         <tr>
@@ -2775,7 +2857,7 @@
           <td>${escaparTexto(sec)}</td>
           <td>${escaparTexto(cond)}</td>
           <td>${geoHtml}</td>
-          <td>${escaparTexto(tel)}</td>
+          <td>${telHtml}</td>
           <td>
             <div class="row-actions">
               <button type="button" class="btn-secondary" style="min-height:30px; padding:4px 10px;" onclick="editarDesdeTabla(${idx})">
@@ -2812,8 +2894,9 @@
     const nombre = pickField(reg, ["APELLIDOS Y NOMBRES"]) || dni;
     const fila = pickField(reg, ["_FILA", "FILA", "ROW"]);
 
-    const confirmar = confirm(
-      `¿Seguro que deseas eliminar a "${nombre}" (DNI: ${dni}) de la lista de tamizados?\n\nEsta acción solo borra el registro en el Excel de tamizaje.`
+    const confirmar = await mostrarConfirmacionPiecito(
+      `¿Seguro que deseas eliminar a "${nombre}" (DNI: ${dni}) de la lista de tamizados?\n\nEsta acción solo borra el registro en el Excel de tamizaje.`,
+      "Con mucho cariño"
     );
     if (!confirmar) return;
 
@@ -2910,7 +2993,7 @@
     URL.revokeObjectURL(url);
   }
 
-  /* Mapa interactivo con zoom fluido de alto acercamiento */
+  /* Mapa interactivo de alta resolución hasta nivel de casas (zoom hasta 22) */
   function parsearCoordenadas(geoTexto) {
     if (!geoTexto) return null;
     const match = String(geoTexto).match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
@@ -2944,17 +3027,19 @@
     const btnMapa = document.getElementById("btnCapaMapa");
     const btnSat = document.getElementById("btnCapaSatelite");
     const btnHib = document.getElementById("btnCapaHibrido");
-    if (!mapaLeaflet || !capaCalles || !capaSatelite || !capaEtiquetas) return;
+    if (!mapaLeaflet || !capaCalles || !capaSatelite || !capaSateliteRespaldo || !capaEtiquetas) return;
 
-    [capaCalles, capaSatelite, capaEtiquetas].forEach((c) => {
+    [capaCalles, capaSatelite, capaSateliteRespaldo, capaEtiquetas].forEach((c) => {
       if (mapaLeaflet.hasLayer(c)) mapaLeaflet.removeLayer(c);
     });
     [btnMapa, btnSat, btnHib].forEach((b) => b.classList.remove("active"));
 
     if (tipoCapa === "satelite") {
+      capaSateliteRespaldo.addTo(mapaLeaflet);
       capaSatelite.addTo(mapaLeaflet);
       btnSat.classList.add("active");
     } else if (tipoCapa === "hibrido") {
+      capaSateliteRespaldo.addTo(mapaLeaflet);
       capaSatelite.addTo(mapaLeaflet);
       capaEtiquetas.addTo(mapaLeaflet);
       btnHib.classList.add("active");
@@ -2967,11 +3052,11 @@
   function recentrarMapaTamizados() {
     if (!mapaLeaflet) return;
     if (Array.isArray(ultimoBoundsMapa) && ultimoBoundsMapa.length === 1) {
-      mapaLeaflet.setView(ultimoBoundsMapa[0], 19);
+      mapaLeaflet.setView(ultimoBoundsMapa[0], 20);
     } else if (Array.isArray(ultimoBoundsMapa) && ultimoBoundsMapa.length > 1) {
-      mapaLeaflet.fitBounds(ultimoBoundsMapa, { padding: [36, 36], maxZoom: 19 });
+      mapaLeaflet.fitBounds(ultimoBoundsMapa, { padding: [36, 36], maxZoom: 20 });
     } else {
-      mapaLeaflet.setView([-9.295, -76.001], 17);
+      mapaLeaflet.setView([-9.295, -76.001], 19);
     }
   }
 
@@ -3011,12 +3096,12 @@
       mapaLeaflet = L.map("mapaTamizados", {
         zoomControl: true,
         scrollWheelZoom: true,
-        wheelPxPerZoomLevel: 60,
+        wheelPxPerZoomLevel: 50,
         zoomSnap: 0.5,
         zoomDelta: 0.5,
         minZoom: 3,
         maxZoom: 22
-      }).setView([-9.295, -76.001], 17);
+      }).setView([-9.295, -76.001], 19);
 
       capaCalles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxNativeZoom: 19,
@@ -3024,20 +3109,28 @@
         attribution: "&copy; OpenStreetMap"
       });
 
-      capaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      capaSateliteRespaldo = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         maxNativeZoom: 19,
         maxZoom: 22,
         attribution: "Tiles &copy; Esri"
       });
 
-      capaEtiquetas = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png", {
-        maxNativeZoom: 20,
+      capaSatelite = L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
+        maxNativeZoom: 21,
         maxZoom: 22,
-        attribution: "&copy; CARTO"
+        attribution: "&copy; Google Satellite"
+      });
+
+      capaEtiquetas = L.tileLayer("https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}", {
+        maxNativeZoom: 21,
+        maxZoom: 22,
+        opacity: 0.88,
+        attribution: "&copy; Google Hybrid"
       });
 
       L.control.scale({ imperial: false, metric: true }).addTo(mapaLeaflet);
-      capaCalles.addTo(mapaLeaflet);
+      capaSateliteRespaldo.addTo(mapaLeaflet);
+      capaSatelite.addTo(mapaLeaflet);
       capaMarcadores = L.layerGroup().addTo(mapaLeaflet);
     }
 
@@ -3080,7 +3173,7 @@
     ultimoBoundsMapa = coordenadasBounds;
 
     document.getElementById("msgMapa").textContent = coordenadasBounds.length
-      ? `${coordenadasBounds.length} ubicación(es) georeferenciada(s) • Zoom fluido hasta nivel 22.`
+      ? `${coordenadasBounds.length} ubicación(es) georeferenciada(s) • Vista satelital hasta nivel 22.`
       : "No hay coordenadas válidas registradas en GEOREFERENCIA.";
 
     setTimeout(() => {
@@ -3089,18 +3182,22 @@
     }, 120);
   }
 
-  /* Estadísticas por fechas y sectores */
-  function renderizarBarras(contenedorEl, mapaConteo, ordenFecha = false) {
+  /* Estadísticas por fechas (de actual hacia atrás) y sectores */
+  function renderizarBarras(contenedorEl, mapaConteo, ordenFechaDesc = false) {
     const entradas = Object.entries(mapaConteo);
     if (!entradas.length) {
       contenedorEl.innerHTML = `<div class="picker-empty-box">Sin datos disponibles.</div>`;
       return;
     }
 
-    if (ordenFecha) {
+    if (ordenFechaDesc) {
+      const hoyIso = obtenerFechaHoyISO();
       entradas.sort((a, b) => {
         const fa = normalizarFechaISO(a[0]);
         const fb = normalizarFechaISO(b[0]);
+        const aFutura = fa && fa > hoyIso ? 1 : 0;
+        const bFutura = fb && fb > hoyIso ? 1 : 0;
+        if (aFutura !== bFutura) return aFutura - bFutura;
         return fb.localeCompare(fa);
       });
     } else {
